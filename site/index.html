@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrisonWatch by ISignal | Undertrials in India</title>
+<meta name="description" content="How many people are held in Indian jails without a verdict, for how long, who they are and where, using NCRB Prison Statistics India 1998 to 2024.">
+<meta property="og:title" content="PrisonWatch by ISignal">
+<meta property="og:description" content="Undertrials in India: NCRB Prison Statistics 1998 to 2024.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,800;1,6..72,500&family=Fira+Sans:wght@400;700;900&family=Fira+Sans+Condensed:wght@400;700&family=Courier+Prime:wght@400;700&family=Big+Shoulders+Stencil+Display:wght@900&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/site.css?v=59">
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="brand" href="index.html">Prison<em>Watch</em> <span>by ISignal</span></a>
+  <div class="links"><a href="index.html" aria-current="page">Home</a><a href="population.html">Inmate Population</a><a href="religion.html">Religion</a><a href="caste.html">Caste</a><a href="education.html">Education</a><a href="age.html">Age</a><a href="offences.html">IPC Offences</a><a href="time.html">Confinement Duration</a></div>
+</nav>
+
+<header class="hero">
+  <div class="col">
+    <span class="stamp">Awaiting trial</span>
+    <h1 id="h-t"></h1>
+    <p id="h-p"></p>
+    <p class="byline">Data: NCRB, Prison Statistics India 1998 to 2024</p>
+  </div>
+  <svg class="tally" viewBox="0 0 720 46" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <div class="wide kpis" id="kpis"></div>
+</header>
+
+<main>
+  <section id="where">
+    <h2 id="h2-where"></h2>
+    <div class="col prose"><p id="p-where"></p>
+      <p class="ask">Undertrials in <select id="pick" aria-label="State or Union Territory"></select> in <select id="yr" aria-label="Year"></select></p>
+    </div>
+    <figure class="wide" data-tab="Where">
+      <p class="ct" id="t-where"></p>
+      <p class="cs" id="s-where"></p>
+      <div class="key" id="k-where"></div>
+      <div class="mapwrap"><div id="c-where"></div><div class="card" id="card"></div></div>
+      <p class="bnote" id="n-where"></p>
+      <p class="src"><b>Source:</b> NCRB, Prison Statistics India 1998 to 2024; Census 2011</p>
+    </figure>
+    <div class="more"><a class="explore" id="x-where" href="population.html">Explore states and Union Territories</a></div>
+  </section>
+
+  <section id="howmany">
+    <h2 id="h2-many"></h2>
+    <div class="col prose"><p id="p-many"></p></div>
+    <figure class="wide" data-tab="How many">
+      <p class="ct" id="t-trend"></p>
+      <p class="cs">Undertrial prisoners on 31 December of each year</p>
+      <div id="c-trend"></div>
+      <div id="r-trend"></div>
+      <p class="src"><b>Source:</b> NCRB, Prison Statistics India 1998 to 2024</p>
+    </figure>
+    <div class="more"><a class="explore" href="population.html">Explore Inmate Population</a></div>
+  </section>
+
+  <section id="howlong">
+    <h2 id="h2-long"></h2>
+    <div class="col prose"><p id="p-long"></p></div>
+    <figure class="wide" data-tab="How long">
+      <p class="ct" id="t-time"></p>
+      <p class="cs">Undertrials by time spent in jail, % of all undertrials</p>
+      <div id="c-time"></div>
+      <div id="r-time"></div>
+      <p class="src"><b>Source:</b> NCRB, Prison Statistics India 1998 to 2024</p>
+    </figure>
+    <div class="more"><a class="explore" href="time.html">Explore Confinement Duration</a></div>
+  </section>
+
+  <section id="who">
+    <h2>Most undertrials are young, with little schooling</h2>
+    <div class="col prose"><p id="p-who"></p></div>
+    <div class="pills" id="pills" role="group" aria-label="Profile"></div>
+    <figure class="wide" data-tab="Who">
+      <p class="ct" id="t-who"></p>
+      <p class="cs" id="s-who"></p>
+      <div id="c-who"></div>
+      <div id="r-who"></div>
+      <p class="src" id="src-who"></p>
+      <p class="bnote" id="g-who"></p>
+    </figure>
+    <div class="more"><a class="explore" id="x-who" href="education.html">Explore Education</a></div>
+  </section>
+
+  <section id="why">
+    <h2 id="h2-why"></h2>
+    <div class="col prose"><p id="p-why"></p></div>
+    <figure class="wide" data-tab="Why">
+      <p class="ct" id="t-why"></p>
+      <p class="cs">% of undertrials held under the IPC (BNS and IPC in 2024), six most common charges in 2024</p>
+      <div id="c-why"></div>
+      <div id="r-why"></div>
+      <p class="src"><b>Source:</b> NCRB, Prison Statistics India 2001 to 2024</p>
+      <p class="bnote" id="g-why"></p>
+    </figure>
+    <div class="more"><a class="explore" href="offences.html">Explore IPC Offences</a></div>
+  </section>
+</main>
+
+<footer><div class="wide">
+  <div class="cols">
+    <div>
+      <h2>About PrisonWatch</h2>
+      <p>PrisonWatch tracks undertrial prisoners in India using Prison Statistics India by the National Crime Records Bureau (NCRB), 1998 to 2024. Figures are as on 31 December of each year.</p>
+      <p>Undertrials are people held in judicial custody whose cases have not yet been decided by a court.</p>
+      <p>2024 totals are NCRB's headline figures: 371,440 undertrials among 511,542 prisoners. Rates per 100,000 people use Census 2011 population.</p>
+    </div>
+    <div>
+      <h2>Download the data</h2>
+      <ul>
+        <li><a href="data/inmate_population.xlsx" download>Inmate Population</a></li>
+        <li><a href="data/confinement_duration.xlsx" download>Confinement Duration</a></li>
+        <li><a href="data/education.xlsx" download>Education</a></li>
+        <li><a href="data/caste.xlsx" download>Caste</a></li>
+        <li><a href="data/religion.xlsx" download>Religion</a></li>
+        <li><a href="data/age.xlsx" download>Age</a></li>
+        <li><a href="data/offences.xlsx" download>IPC Offences</a></li>
+        <li><a href="data/states.xlsx" download>States and population</a></li>
+      </ul>
+      <p style="margin-top:10px">Each file has a notes sheet listing gaps and corrections.</p>
+    </div>
+  </div>
+  <div class="end"><span>Data: NCRB, Prison Statistics India 1998 to 2024; Census 2011</span><a href="https://www.isignal.in/" target="_blank" rel="noopener"><img src="https://www.isignal.in/images/logo.png?v=59" alt="ISignal"></a></div>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="assets/data.js?v=59"></script>
+<script src="assets/site.js?v=59"></script>
+<script>
+(function () {
+  const H = window.HOME, P = window.PW, C = P.COLORS, $ = id => document.getElementById(id);
+  const pct = P.pct, inr = P.inr, f1 = v => v.toFixed(1);
+  const last = a => a.filter(d => d[1] != null).slice(-1)[0];
+  const val = (a, y) => { const d = a.find(p => p[0] === y); return d ? d[1] : null; };
+  const inRange = (a, r) => a.filter(d => d[0] >= r[0] && d[0] <= r[1]);
+  const cap = t => t.replace(/(^|\s)\S/g, c => c.toUpperCase());
+  const moved = (a, b) => (b > a ? 'Rose' : b < a ? 'Fell' : 'Stayed');
+  // size a select in a sentence to its chosen option, not its longest one
+  const ctx = document.createElement('canvas').getContext('2d');
+  const fit = sel => { const cs = getComputedStyle(sel); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    sel.style.width = Math.ceil(ctx.measureText(sel.options[sel.selectedIndex].text).width + 34) + 'px'; };
+  const opts = (sel, items, pick) => { sel.innerHTML = items.map(v => `<option ${v === pick ? 'selected' : ''}>${v}</option>`).join(''); fit(sel); };
+  document.querySelectorAll('.ask select').forEach(sel => sel.addEventListener('change', () => fit(sel)));
+  document.fonts.ready.then(() => document.querySelectorAll('.ask select').forEach(fit));
+  const tr = H.trend, Y = last(tr)[0], n24 = last(tr)[1], us = last(H.ut_share);
+  // an embed link carries one chart's filters in the address: #embed=who&dim=Age&r=2010-2024
+  const Q = new URLSearchParams(location.hash.slice(1)), EMB = Q.get('embed');
+  const qr = (ys, d) => { const [a, b] = String(Q.get('r') || '').split('-').map(Number); return ys.includes(a) && ys.includes(b) && a < b ? [a, b] : d; };
+  const CSV = {};
+
+  // plain-language share: 72.4 -> "nearly 3 in 4", 48.1 -> "nearly half"
+  const NUM = ['', 'one', 'two', 'three', 'four', 'five'];
+  function ratio(p, capital) {
+    const F = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5]].map(([a, b]) => [a, b, (a / b) * 100]);
+    const [a, b, v] = F.reduce((x, y) => (Math.abs(y[2] - p) < Math.abs(x[2] - p) ? y : x));
+    const lead = Math.abs(v - p) < 0.6 ? '' : p < v ? 'nearly ' : 'more than ';
+    let t = lead + (b === 2 ? 'half' : `${NUM[a] || a} in ${NUM[b] || b}`);
+    return capital ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  }
+
+  // Opening: the headline, and four numbers to remember
+  const b24 = H.bands[Y], b98 = H.bands[Object.keys(H.bands).sort()[0]], peak = H.ut_share.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const caste = ['SC', 'ST', 'OBC'].reduce((t, c) => t + val(H.who.Caste[c], Y), 0);
+  $('h-t').textContent = `${ratio(us[1], true)} people in India's prisons are awaiting trial`;
+  $('h-p').textContent = `At the end of ${Y}, ${inr(n24)} of India's ${H.headline[Y] ? inr(H.headline[Y].prisoners) + ' ' : ''}prisoners were undertrials: people held in judicial custody whose cases have not yet been decided by a court. Their share rose from ${pct(H.ut_share[0][1])} in ${H.ut_share[0][0]} to a peak of ${pct(peak[1])} in ${peak[0]}, and stood at ${pct(us[1])} in ${Y}.`;
+  const KPI = [
+    [pct(us[1]), `of prisoners were undertrials in ${Y}`],
+    [pct(b24[3]), `of undertrials had spent more than three years in jail, up from ${pct(b98[3])} in 1998`],
+    [pct(val(H.edu, Y)), 'of undertrials had not studied beyond grade X'],
+    [pct(caste), 'of undertrials were from SC, ST or OBC communities, where caste was reported'],
+  ];
+  $('kpis').innerHTML = KPI.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
+
+  // Where: India map, coloured by rate, or one place picked
+  const years = Object.keys(H.states).map(Number).sort((a, b) => b - a);
+  const top24 = H.states[Y][0];
+  const big24 = H.states[Y].slice().sort((p, q) => q[1] - p[1])[0], ind24 = H.india_pl[Y], times = top24[2] / ind24;
+  $('h2-where').textContent = `${top24[0]} holds the most undertrials for its population`;
+  $('p-where').textContent = `${big24[0]} held the most undertrials in ${Y}, ${inr(big24[1])}. But for every 100,000 people, ${top24[0]} recorded ${f1(top24[2])} undertrials, ${times >= 2 ? (times >= 3 ? 'more than three times' : 'more than twice') : 'above'} the national rate of ${f1(ind24)}. Pick a state on the map or from the list.`;
+  let pick = EMB === 'where' && Q.get('state') ? Q.get('state') : 'India';
+  opts($('yr'), years, EMB === 'where' && years.includes(+Q.get('y')) ? +Q.get('y') : Y);
+  const lab = ['Under ' + P.BINS[0]].concat(P.BINS.slice(0, -1).map((b, i) => `${b} to ${P.BINS[i + 1]}`), [P.BINS[P.BINS.length - 1] + ' and above']);
+  // a shape that did not yet exist is covered by the state it was part of
+  const SPLITS = { Telangana: ['Andhra Pradesh', 2014], Chhattisgarh: ['Madhya Pradesh', 2001], Jharkhand: ['Bihar', 2001],
+    Uttarakhand: ['Uttar Pradesh', 2001], Ladakh: ['Jammu and Kashmir', 2020] };
+  const DNHDD = 'Dadra and Nagar Haveli and Daman and Diu', OLD = ['Dadra and Nagar Haveli', 'Daman and Diu'];
+  function geoFor(y) {
+    const R = new Map(H.states[y].map(r => [r[0], r]));
+    const owner = n => {
+      if (R.has(n)) return n;
+      if (n === DNHDD && y < 2020) return OLD.find(o => R.has(o)) || null;
+      if (SPLITS[n] && y < SPLITS[n][1] && R.has(SPLITS[n][0])) return SPLITS[n][0];
+      return null;
+    };
+    const value = n => {
+      if (n === DNHDD && y < 2020) {
+        // the two UTs together: their counts over their populations
+        const rs = OLD.map(o => R.get(o)).filter(Boolean);
+        if (!rs.length) return null;
+        return d3.sum(rs, r => r[1]) / d3.sum(rs, r => r[1] / r[2] * 1e5) * 1e5;
+      }
+      const o = owner(n); return o ? R.get(o)[2] : null;
+    };
+    return { owner, value };
+  }
+  function setPick(n) { pick = n; drawWhere(); }
+  // the card's line takes the room left beside the map, so redraw it when that room changes
+  // (the state's outline loads after the card is built and takes some of that room, so the line watches its own box)
+  let drawCardLine = null, cardH = 0, cardW = 0;
+  const cardSize = () => { const n = $('c-spark') || {}; return [Math.round(n.clientWidth || 0), Math.round(n.clientHeight || 0)]; };
+  const cardRO = new ResizeObserver(() => { const [w, h] = cardSize(); if (drawCardLine && (Math.abs(h - cardH) > 2 || Math.abs(w - cardW) > 2)) { cardW = w; cardH = h; drawCardLine(); } });
+  const watchCard = () => { cardRO.disconnect(); [cardW, cardH] = cardSize(); cardRO.observe($('c-spark')); };
+  $('pick').onchange = e => setPick(e.target.value);
+  $('yr').onchange = drawWhere;
+  function series(name) { return years.slice().reverse().map(y => { const r = H.states[y].find(x => x[0] === name); return r ? [y, r[1]] : null; }).filter(Boolean); }
+  function drawWhere() {
+    const y = +$('yr').value, rows = H.states[y], ind = H.india_pl[y], G = geoFor(y);
+    const names = rows.map(r => r[0]).sort();
+    if (pick !== 'India' && !names.includes(pick)) pick = 'India';
+    opts($('pick'), ['India'].concat(names), pick);
+    const notes = [];
+    if (y < 2001) notes.push('Madhya Pradesh, Bihar and Uttar Pradesh include Chhattisgarh, Jharkhand and Uttarakhand.');
+    if (y < 2014) notes.push('Andhra Pradesh includes Telangana.');
+    if (y < 2020) notes.push('Jammu and Kashmir includes Ladakh, and Dadra and Nagar Haveli and Daman and Diu were two Union Territories.');
+    const missing = P.PLACES.filter(n => !OLD.includes(n) && G.value(n) == null);
+    if (missing.length) notes.push(`No figures for ${missing.join(', ')} in ${y}.`);
+    $('n-where').textContent = notes.join(' ');
+    $('x-where').href = 'population.html#' + new URLSearchParams({ state: pick, cat: 'Undertrials' });
+    const indOver = val(H.over1, y);
+    CSV.where = [['State or Union Territory', `Undertrials, ${y}`, 'Undertrials per 100,000 people', 'Held over a year (%)'],
+      ['India', val(tr, y), ind, indOver]].concat(rows.map(r => [r[0], r[1], r[2], r[3]]));
+    // the card: a ruled table of this year's figures, then every year as a line that fills the rest of the card
+    const row = (k, v, sub) => `<tr><th scope="row">${k}${sub ? `<small>${sub}</small>` : ''}</th><td>${v}</td></tr>`;
+    const allYears = years.slice().reverse();
+    if (pick === 'India') {
+      const top = rows[0], sh = val(H.ut_share, y);
+      $('t-where').textContent = `${top[0]} Held ${f1(top[2])} Undertrials Per 100,000 People In ${y}, Against ${f1(ind)} For India`;
+      $('s-where').textContent = 'Undertrials per 100,000 people (population from Census 2011)';
+      $('k-where').innerHTML = P.RAMP.map((c, i) => `<span><i style="background:${c}"></i>${lab[i]}</span>`).join('');
+      $('card').innerHTML = `<h3>India, ${y}</h3><table>
+        ${row('Undertrials', inr(val(tr, y)))}
+        ${sh != null ? row('Share of all prisoners', pct(sh)) : ''}
+        ${row('Per 100,000 people', f1(ind))}
+        ${indOver != null ? row('Held over a year', pct(indOver)) : ''}
+        ${row('Highest rate', f1(top[2]), top[0])}
+        </table><p class="sp">Undertrials, ${tr[0][0]} to ${tr[tr.length - 1][0]}</p><div id="c-spark"></div>`;
+      drawCardLine = () => P.cardLine('#c-spark', tr, { year: y });
+      drawCardLine(); watchCard();
+    } else {
+      const r = rows.find(x => x[0] === pick), rank = rows.indexOf(r) + 1;
+      $('t-where').textContent = `${pick} Held ${f1(r[2])} Undertrials Per 100,000 People In ${y}, Rank ${rank} Of ${rows.length}`;
+      $('s-where').textContent = `Pick India to see every state's rate`;
+      $('k-where').innerHTML = `<span><i style="background:${C.NAVY}"></i>${pick}</span>`;
+      const sr = series(pick);
+      $('card').innerHTML = `<div class="shape" id="c-shape"></div><h3>${pick}, ${y}</h3><table>
+        ${row('Undertrials', inr(r[1]))}
+        ${row('Per 100,000 people', f1(r[2]), 'India ' + f1(ind))}
+        ${row('Rank by rate', `${rank}<span> of ${rows.length}</span>`)}
+        ${r[3] != null ? row('Held over a year', pct(r[3]), indOver != null ? 'India ' + pct(indOver) : '') : ''}
+        </table><p class="sp">Undertrials, ${sr[0][0]} to ${sr[sr.length - 1][0]}</p><div id="c-spark"></div>`;
+      drawCardLine = () => P.cardLine('#c-spark', sr, { year: y });
+      drawCardLine(); watchCard();
+      P.loadIndia().then(geo => P.shapeOf('#c-shape', geo.features.map(f => f.properties.name).filter(n => G.owner(n) === pick), [200, 110]));
+    }
+    P.indiaMap('#c-where', { pick: pick === 'India' ? null : pick, owner: G.owner, value: G.value, onPick: setPick });
+  }
+
+  // How many
+  const yrs = tr.map(d => d[0]), tpk = tr.reduce((a, b) => (b[1] > a[1] ? b : a));
+  let falls = 0; for (let k = tr.length - 1; k > 0 && tr[k][1] < tr[k - 1][1]; k--) falls++;
+  const grew = n24 / tr[0][1];
+  $('h2-many').textContent = grew >= 1.75 && grew < 2 ? `Undertrials have nearly doubled since ${tr[0][0]}` : `Undertrials ${moved(tr[0][1], n24).toLowerCase()} from ${inr(tr[0][1])} in ${tr[0][0]} to ${inr(n24)} in ${Y}`;
+  $('p-many').textContent = `NCRB counts prisoners in every jail on 31 December. The number of undertrials rose from ${inr(tr[0][1])} in ${tr[0][0]} to a peak of ${inr(tpk[1])} in ${tpk[0]}` +
+    (falls ? `, and has fallen ${falls === 1 ? 'since' : `for ${falls === 2 ? 'the second' : falls === 3 ? 'the third' : 'the ' + falls + 'th'} year in a row`}, to ${inr(n24)} in ${Y}.` : `.`);
+  let rTrend = EMB === 'howmany' ? qr(yrs, [yrs[0], Y]) : [yrs[0], Y];
+  function drawTrend() {
+    const d = inRange(tr, rTrend), a = d[0], b = d[d.length - 1];
+    $('t-trend').textContent = `Undertrials ${moved(a[1], b[1])} From ${inr(a[1])} In ${a[0]} To ${inr(b[1])} In ${b[0]}`;
+    CSV.howmany = [['Year', 'Undertrials']].concat(d);
+    P.line('#c-trend', d, { yTitle: 'Undertrials (thousand)', yFmt: v => v / 1000, fmt: inr, yMax: 500000 });
+  }
+  P.rangeSlider('#r-trend', yrs, rTrend, r => { rTrend = r; drawTrend(); });
+
+  // How long
+  $('h2-long').textContent = `${pct(b24[3])} of undertrials had spent more than three years in jail`;
+  $('p-long').textContent = `At the end of ${Y}, ${inr(H.over3_n)} undertrials had been in custody for more than three years, up from ${pct(b98[3])} of undertrials in 1998. ${ratio(b24[0], true)} undertrials (${pct(b24[0])}) had spent up to three months. Under Section 479 of the Bharatiya Nagarik Suraksha Sanhita, an undertrial who has spent half the maximum sentence for the offence in custody is eligible for release on bail; first-time offenders, after a third.`;
+  const by = Object.keys(H.bands).map(Number).sort((a, b) => a - b);
+  let rTime = EMB === 'howlong' ? qr(by, [by[0], Y]) : [by[0], Y];
+  function drawTime() {
+    const ks = by.filter(y => y >= rTime[0] && y <= rTime[1]), b0 = H.bands[ks[0]], b1 = H.bands[ks[ks.length - 1]];
+    $('t-time').textContent = `The Share Held Over 3 Years ${moved(b0[3], b1[3])} From ${pct(b0[3])} In ${ks[0]} To ${pct(b1[3])} In ${ks[ks.length - 1]}`;
+    CSV.howlong = [['Year'].concat(H.band_names.map(n => n + ' (%)'))].concat(ks.map(y => [y].concat(H.bands[y])));
+    P.bandArea('#c-time', Object.fromEntries(ks.map(y => [y, H.bands[y]])), H.band_names, ['#eee9e6', '#cfc8c3', '#919fcc', '#101a44']);
+  }
+  P.rangeSlider('#r-time', by, rTime, r => { rTime = r; drawTime(); });
+
+  // Who: one profile at a time, every category, every year
+  const DIMS = Object.keys(H.who);
+  const PHRASE = {
+    Education: { 'Illiterate': 'Illiterate Undertrials', 'Below grade X': 'Undertrials Educated Below Grade X',
+      'Grade X to graduation': 'Undertrials Educated From Grade X To Graduation', 'Graduate and above': 'Graduate Undertrials' },
+    Age: c => `Undertrials Aged ${c.replace(/^\w/, s => s.toUpperCase())}`,
+    Religion: c => (c === 'Others' ? 'Undertrials Of Other Religions' : `${c} Undertrials`),
+    Caste: c => (c === 'Others' ? 'Undertrials From Other Castes' : `${c} Undertrials`),
+    Gender: () => 'Women',
+  };
+  const phrase = (d, c) => (typeof PHRASE[d] === 'function' ? PHRASE[d](c) : PHRASE[d][c]);
+  $('p-who').textContent = `${ratio(val(H.young, Y), true)} (${pct(val(H.young, Y))}) of undertrials were aged 18 to 30 in ${Y}, and ${pct(val(H.edu, Y))} had not studied beyond grade X. Persons from Scheduled Castes (SC), Scheduled Tribes (ST) and Other Backward Classes (OBC) made up ${pct(caste)} of undertrials in states that reported caste. Age figures start in 2005; caste and religion were not published for 2016.`;
+  let dim = EMB === 'who' && DIMS.includes(Q.get('dim')) ? Q.get('dim') : DIMS[0], rWho, whoInit = EMB === 'who';
+  $('pills').innerHTML = DIMS.map(d => `<button type="button" aria-pressed="${d === dim}">${d}</button>`).join('');
+  $('pills').querySelectorAll('button').forEach(b => b.onclick = () => {
+    dim = b.textContent; $('pills').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); setupWho();
+  });
+  function setupWho() {
+    const XW = { Education: ['education.html', 'Education'], Age: ['age.html', 'Age'], Religion: ['religion.html', 'Religion'], Caste: ['caste.html', 'Caste'], Gender: ['population.html#state=India&cat=Undertrials&g=Female', 'Inmate Population: women'] }[dim];
+    if (XW) { $('x-who').href = XW[0]; $('x-who').textContent = 'Explore ' + XW[1]; }
+    const ys = [...new Set(Object.values(H.who[dim]).flatMap(a => a.map(d => d[0])))].sort((a, b) => a - b);
+    rWho = whoInit ? qr(ys, [ys[0], ys[ys.length - 1]]) : [ys[0], ys[ys.length - 1]]; whoInit = false;
+    $('src-who').innerHTML = `<b>Source:</b> NCRB, Prison Statistics India ${ys[0]} to ${ys[ys.length - 1]}`;
+    P.rangeSlider('#r-who', ys, rWho, r => { rWho = r; drawWho(); });
+    drawWho();
+  }
+  function drawWho() {
+    const ser = Object.entries(H.who[dim]).map(([n, a]) => [n, inRange(a, rWho)]);
+    // the title names the category that moved most over the years shown
+    const mv = ser.filter(([, a]) => a.length > 1).map(([n, a]) => [n, a[0], a[a.length - 1]])
+      .sort((p, q) => Math.abs(q[2][1] - q[1][1]) - Math.abs(p[2][1] - p[1][1]))[0];
+    $('t-who').textContent = `${phrase(dim, mv[0])} ${moved(mv[1][1], mv[2][1])} From ${pct(mv[1][1])} To ${pct(mv[2][1])} Of All Undertrials, ${mv[1][0]} To ${mv[2][0]}`;
+    $('s-who').textContent = dim === 'Gender' ? '% of undertrials who were women' : `% of undertrials by ${dim.toLowerCase()}, where the detail was reported`;
+    CSV.who = P.wide(ser.map(([n, a]) => [n + ' (%)', a]));
+    P.multiLine('#c-who', ser, { fmt: pct, yTitle: '% of undertrials', focus: mv[0] });
+    $('g-who').textContent = P.gapNote(ser.map(d => d[1]));
+  }
+
+  // Why: the six most common charges, every year
+  const OFF = Object.keys(H.offences), top = val(H.offences[OFF[0]], Y);
+  const offV = OFF.map(n => [n, val(H.offences[n], Y)]);
+  $('h2-why').textContent = `${ratio(top, true)} undertrials ${top < 50 ? 'is' : 'are'} charged with ${OFF[0].toLowerCase()}`;
+  $('p-why').textContent = `NCRB reports undertrials by the charge under the Indian Penal Code (IPC) and, from 2024, the Bharatiya Nyaya Sanhita (BNS). In ${Y}, ${pct(top)} of undertrials held under these laws were charged with ${OFF[0].toLowerCase()}, followed by ${offV[1][0].toLowerCase()} (${pct(offV[1][1])}) and ${offV[2][0].toLowerCase()} (${pct(offV[2][1])}). Charges under special and local laws, such as the Narcotic Drugs and Psychotropic Substances (NDPS) Act, are not included.`;
+  const oy = H.offences[OFF[0]].map(d => d[0]);
+  let rWhy = EMB === 'why' ? qr(oy, [oy[0], Y]) : [oy[0], Y];
+  const shortOff = n => (P.mobile() && n === 'Kidnapping and abduction' ? 'Kidnapping' : n);
+  function drawWhy() {
+    const ser = OFF.map(n => [shortOff(n), inRange(H.offences[n], rWhy)]);
+    const mv = ser.map(([n, a]) => [n, a[0], a[a.length - 1]]).sort((p, q) => Math.abs(q[2][1] - q[1][1]) - Math.abs(p[2][1] - p[1][1]))[0];
+    $('t-why').textContent = `${cap(mv[0])} Charges ${moved(mv[1][1], mv[2][1])} From ${pct(mv[1][1])} To ${pct(mv[2][1])} Of IPC Undertrials, ${mv[1][0]} To ${mv[2][0]}`;
+    CSV.why = P.wide(OFF.map(n => [n + ' (%)', inRange(H.offences[n], rWhy)]));
+    P.multiLine('#c-why', ser, { fmt: pct, yTitle: '% of IPC undertrials', focus: mv[0] });
+    $('g-why').textContent = P.gapNote(ser.map(d => d[1]));
+  }
+  P.rangeSlider('#r-why', oy, rWhy, r => { rWhy = r; drawWhy(); });
+
+  window.PWdraw = function () {
+    if (document.documentElement.clientWidth < 200) return; // hidden or collapsed window: nothing to draw into
+    drawWhere(); drawTrend(); drawTime(); drawWho(); drawWhy();
+  };
+  setupWho();
+  window.PWdraw();
+  // chart tools: each link carries that chart's own filters
+  const LINK = {
+    where: () => ({ state: pick, y: $('yr').value }), howmany: () => ({ r: rTrend.join('-') }), howlong: () => ({ r: rTime.join('-') }),
+    who: () => ({ dim, r: rWho.join('-') }), why: () => ({ r: rWhy.join('-') }),
+  };
+  Object.keys(LINK).forEach((k, i) => {
+    const f = document.querySelector(`#${k} figure`);
+    P.tools(f, { csv: () => CSV[k], link: () => P.embedLink(LINK[k](), k) });
+    if (EMB === k) P.embedMode(f, i + 1, location.origin + location.pathname);
+  });
+  // name each chart for screen readers after its title
+  const label = () => document.querySelectorAll('figure').forEach(f => {
+    const t = f.querySelector('.ct'), svg = f.querySelector('svg');
+    if (t && svg) svg.setAttribute('aria-label', t.textContent);
+  });
+  label(); new MutationObserver(label).observe(document.querySelector('main'), { childList: true, subtree: true });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# design drafts and local tool settings
+design/
+.impeccable/
+.claude/
+PRODUCT.md
+
+# Python
+__pycache__/
+*.pyc
+
+# Excel lock files and system files
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
