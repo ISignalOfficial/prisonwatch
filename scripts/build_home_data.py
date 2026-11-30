@@ -61,7 +61,7 @@ hb = off[(off.offence_group == "Human body") & (off.row_type == "group total")].
 gt = off[off.row_type == "grand total"].groupby("year")["count"].sum()
 body = [[int(y), round(hb[y] / gt[y] * 100, 1)] for y in gt.index if y in hb.index and gt[y] > 0]
 
-# States: undertrials per lakh (Census 2011 population cut to each boundary period), 1998-2024
+# States: undertrials per lakh (Census 2011 population cut to each boundary period), every year
 sts = pd.read_excel(C / "states.xlsx")
 sts["to_year"] = sts.to_year.fillna(9999)
 sts = sts[sts.state_type != "Total"]
@@ -97,9 +97,9 @@ for y in tot.index:
     g = dur[dur.year == y].set_index("duration")["count"]
     bands[int(y)] = [round(float(g[ks].sum()) / float(tot[y]) * 100, 1) for _, ks in BANDS]
 
-# Why held: biggest offences in 2024, share of undertrials held under IPC (BNS + IPC in 2024), 2024 vs 2014
+# Why held: biggest offences in the latest year, share of undertrials held under IPC (BNS and IPC from 2024)
 offs = off[off.row_type == "offence"]
-top = offs[(offs.year == 2024) & (offs.offence != "Other IPC/BNS crimes")].nlargest(6, "count").offence.tolist()
+top = offs[(offs.year == offs.year.max()) & (offs.offence != "Other IPC/BNS crimes")].nlargest(6, "count").offence.tolist()
 # 2001 onward: the 1997-2000 totals in the source sheets are partly illegible
 offences = {}
 for name in top:
@@ -107,7 +107,7 @@ for name in top:
                       for y in sorted(gt.index) if y >= 2001]
 
 
-# Undertrials as % of all prisoners, by state and year (2005-2024, Indian nationals, NCRB Table 3.1)
+# Undertrials as % of all prisoners, by state and year (Indian nationals, NCRB Table 3.1)
 us = pop[(pop.inmate_type == "Undertrials") & (pop.gender == "Total") & pop.state_type.isin(["State", "UT"]) & pop.share_pct.notna()]
 ut_share_states = {}
 for _, r in us.iterrows():
@@ -136,9 +136,9 @@ def tidy(v):
 
 trend, over1, ut_share, women, edu, sc, st, muslim, young, body = map(tidy, [trend, over1, ut_share, women, edu, sc, st, muslim, young, body])
 trend = [[y, int(x)] for y, x in trend]
-# NCRB's headline totals for 2024 (Prison Statistics India 2024; also the figure in the Rajya Sabha reply and ISignal's story).
-# The breakdown tables (time in jail, education, age, caste, religion) add up to 368,883 that year, so their percentages keep that base.
-HEADLINE = {2024: dict(undertrials=371440, prisoners=511542)}
+# NCRB's headline totals (data/source/headline.xlsx), used where they differ from the sum of the breakdown tables
+hl = pd.read_excel(ROOT / "data" / "source" / "headline.xlsx").dropna(subset=["Year"])
+HEADLINE = {int(r.Year): dict(undertrials=int(r.Undertrials), prisoners=int(r.Prisoners)) for r in hl.itertuples()}
 for y, h in HEADLINE.items():
     trend = [[yy, h["undertrials"] if yy == y else v] for yy, v in trend]
     ut_share = [[yy, round(h["undertrials"] / h["prisoners"] * 100, 1) if yy == y else v] for yy, v in ut_share]
@@ -152,4 +152,4 @@ for k, v in data.items():
         print(k, v[0], v[-1], len(v), "gaps:", [y for y, x in v if x is None])
 print("bands years", min(bands), max(bands), len(bands))
 print("offences", {k: (v[0], v[-1], len(v)) for k, v in offences.items()})
-print("states years", sorted(states), "india_pl", india_pl[2024], states[2024][:3])
+print("states years", min(states), max(states), "india_pl", india_pl[max(states)])

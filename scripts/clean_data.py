@@ -1,25 +1,22 @@
 """Clean the 7 undertrial sheets into one uniform format.
-in : data/updated/undertrials - <topic> - <yrs>.xlsx
+in : data/source/<topic>.xlsx
 out: data/clean/<topic>.xlsx  (sheet 'data' + sheet 'notes'), data/clean/states.xlsx
 """
 import re
+import warnings
 from pathlib import Path
 import pandas as pd
 import numpy as np
+from names import state, tidy
+
+warnings.simplefilter("ignore", FutureWarning)
 
 ROOT = Path(__file__).resolve().parents[1] / "data"
-SRC, OUT = ROOT / "updated", ROOT / "clean"
+SRC, OUT = ROOT / "source", ROOT / "clean"
 OUT.mkdir(exist_ok=True)
 LOG = []
 
 # ---------------- states ----------------
-STATE_MAP = {
-    "a & n islands": "Andaman & Nicobar Islands", "chhatisgarh": "Chhattisgarh", "lakshdweep": "Lakshadweep",
-    "d & n haveli": "Dadra & Nagar Haveli", "daman & diu": "Daman & Diu",
-    "d & n haveli and daman & diu": "Dadra & Nagar Haveli and Daman & Diu",
-    "dnh & daman diu": "Dadra & Nagar Haveli and Daman & Diu",
-    "total (all india)": "All India", "total (states)": "All States", "total (uts)": "All UTs",
-}
 UTS = {"Andaman & Nicobar Islands", "Chandigarh", "Dadra & Nagar Haveli", "Daman & Diu",
        "Dadra & Nagar Haveli and Daman & Diu", "Delhi", "Ladakh", "Lakshadweep", "Puducherry"}
 NOTE_STATE = {
@@ -33,9 +30,6 @@ NOTE_STATE = {
 }
 
 
-def state(s):
-    s = " ".join(str(s).split())
-    return STATE_MAP.get(s.lower(), s)
 
 
 def state_type(name, year):
@@ -65,7 +59,7 @@ def parse_count(v):
 
 
 def read(name):
-    f = next(SRC.glob(f"undertrials - {name} - *.xlsx"))
+    f = SRC / f"{name.replace(' ', '_')}.xlsx"
     df = pd.read_excel(f, dtype=str)
     before = len(df)
     df = df[pd.to_numeric(df.Year, errors="coerce").notna()].copy()
@@ -169,8 +163,6 @@ def add_share(df, keys, dim, total_label="Total"):
     return df.groupby(keys, group_keys=False).apply(f)
 
 
-def tidy(s):
-    return " ".join(str(s).split())
 
 
 def save(df, name, cols, notes):
