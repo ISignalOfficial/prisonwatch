@@ -1,0 +1,58 @@
+/* Data desk: the admin page. Builds on site.css. */
+.desk .head { margin-top: 36px; text-align: center; }
+.desk .head h1 { margin: 0 0 10px; font: 800 44px/1.1 'Newsreader', serif; }
+.desk .head p { margin: 0; color: var(--muted); }
+.desk figure.wide { max-width: 900px; }
+.desk figure[hidden] { display: none; }
+
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.acts button, .sheets label.pick { padding: 8px 16px; border: 1.5px solid var(--ink); background: transparent; font: 700 13px 'Courier Prime', monospace; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+.acts button.go { background: var(--ink); color: var(--paper); }
+.acts button:hover:not(:disabled) { background: var(--navy); border-color: var(--navy); color: var(--paper); }
+.acts button:disabled { opacity: .45; cursor: not-allowed; }
+.acts button:focus-visible, .sheets label.pick:focus-within { outline: 2px solid var(--navy-mid); outline-offset: 2px; }
+.msg { margin: 12px 0 0; font: 400 14px/1.45 'Courier Prime', monospace; text-align: center; }
+.msg:empty { display: none; }
+.msg.bad { color: var(--stamp-red); }
+#who { text-align: center; font-size: 15px; }
+#who img { width: 28px; height: 28px; margin-right: 8px; border: 1.5px solid var(--ink); vertical-align: middle; }
+
+.sheets { width: 100%; border-collapse: collapse; font-size: 15px; }
+.sheets th { padding: 6px 8px; border-bottom: 2px solid var(--ink); font: 700 12px 'Fira Sans Condensed'; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
+.sheets td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.sheets td:first-child { font-weight: 700; white-space: nowrap; }
+.sheets td:nth-child(2) { color: var(--muted); font-size: 14px; }
+.sheets a { font: 400 13px 'Courier Prime', monospace; white-space: nowrap; }
+.sheets label.pick { display: inline-block; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+.sheets label.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.sheets .chosen { display: block; margin-top: 4px; font: 400 12px 'Courier Prime', monospace; color: var(--navy-mid); word-break: break-all; }
+.sheets tr.on td { background: var(--navy-tint); }
+
+#report h3 { margin: 18px 0 6px; font: 700 13px 'Fira Sans Condensed'; text-transform: uppercase; letter-spacing: .05em; }
+#report ul { margin: 0; padding-left: 20px; }
+#report li { margin-bottom: 6px; font-size: 15px; line-height: 1.45; }
+#report li b { font-family: 'Fira Sans Condensed'; }
+#report .errs li::marker { color: var(--stamp-red); }
+#report .verdict { display: block; width: max-content; margin: 4px auto 10px; padding: 2px 14px; border: 3px double currentColor; font: 900 18px 'Big Shoulders Stencil Display'; text-transform: uppercase; letter-spacing: .14em; transform: rotate(-3deg); }
+#report .verdict.ok { color: var(--navy); }
+#report .verdict.no { color: var(--stamp-red); }
+#report .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 10px 0 0; border: 2px solid var(--ink); }
+#report .nums div { padding: 10px 12px; text-align: center; }
+#report .nums div + div { border-left: 2px solid var(--ink); }
+#report .nums b { display: block; font: 900 30px/1.1 'Big Shoulders Stencil Display'; }
+#report .nums span { font-size: 13px; color: var(--muted); }
+.wait::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.4s steps(4) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+@media (prefers-reduced-motion: reduce) { .wait::after { animation: none; content: '...'; } }
+
+.guide ol { margin: 6px 0 12px; padding-left: 22px; }
+.guide li { margin-bottom: 8px; font-size: 15px; line-height: 1.5; }
+
+@media (max-width: 720px) {
+  .desk .head h1 { font-size: 34px; }
+  .sheets thead { display: none; }
+  .sheets tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .sheets td { padding: 0; border: 0; }
+  .sheets td:nth-child(2) { grid-column: 1 / -1; }
+  #report .nums div + div { border-left: 0; border-top: 2px solid var(--ink); }
+}

@@ -86,17 +86,22 @@ def check_sheet(name, base_ref):
     df = df[cols].copy()
     df = df[df.notna().any(axis=1)]
     scol, ccol = cols[1], cols[-1]
+    base = read_base(base_ref, name)
     yr = pd.to_numeric(df.Year, errors="coerce")
     bad = df.index[yr.isna() | (yr != yr.round())]
+    if base is not None and len(bad):   # rows without a year that were already there are skipped by the cleaning step
+        seen = set(map(tuple, base.reindex(columns=cols).astype(str).values))
+        bad = [i for i in bad if tuple(df.loc[i].astype(str)) not in seen]
     if len(bad):
         err(name, f"Year is not a year in rows {rows_list(bad)}.")
-    df = df[yr.notna()].copy()
+    df = df[yr.notna() & (yr == yr.round())].copy()
     df["year"] = yr[yr.notna()].astype(int)
     df["state"] = df[scol].map(state)
     for c in cats:
         df[c] = df[c].map(tidy)
+    if name == "age":   # rows of percentages; the cleaning step works them out again
+        df = df[df.Category != "Share"]
 
-    base = read_base(base_ref, name)
     if base is not None and all(c in base.columns for c in cols):
         base = base[cols].copy()
         by = pd.to_numeric(base.Year, errors="coerce")
@@ -105,6 +110,8 @@ def check_sheet(name, base_ref):
         base["state"] = base[scol].map(state)
         for c in cats:
             base[c] = base[c].map(tidy)
+        if name == "age":
+            base = base[base.Category != "Share"]
         old_years = set(base.year)
     else:
         base, old_years = None, set()
@@ -244,7 +251,7 @@ def build(old_last):
         # year ranges in the page text ("1998 to 2024"), and a new version so browsers fetch the new data
         if old_last and new_last and new_last != old_last:
             t = re.sub(rf"\b((?:19|20)\d\d to ){old_last}\b", rf"\g<1>{new_last}", t)
-        t = re.sub(r"\?v=(\d+)", lambda m: f"?v={int(m.group(1)) + 1}", t)
+        t = re.sub(r"(assets/[\w/.-]+)\?v=(\d+)", lambda m: f"{m.group(1)}?v={int(m.group(2)) + 1}", t)
         f.write_text(t, encoding="utf-8", newline="\n")
     return True
 
@@ -293,7 +300,7 @@ def main():
     built = False
     if not errors and not a.check:
         built = build(old_last)
-    report = {"ok": not errors, "built": built, "new_years": new_years, "errors": errors, "warnings": warnings, "sheets": info}
+    report = {"ok": not errors, "built": built, "source_commit": os.environ.get("GITHUB_SHA"), "new_years": new_years, "errors": errors, "warnings": warnings, "sheets": info}
     if built:
         report["headline"] = headline_numbers()
     (ROOT / "data" / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")

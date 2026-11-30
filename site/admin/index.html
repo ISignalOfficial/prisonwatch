@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Data desk | PrisonWatch by ISignal</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,800;1,6..72,500&family=Fira+Sans:wght@400;700;900&family=Fira+Sans+Condensed:wght@400;700&family=Courier+Prime:wght@400;700&family=Big+Shoulders+Stencil+Display:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=60">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="brand" href="../index.html">Prison<em>Watch</em> <span>by ISignal</span></a>
+  <div class="links"><a href="../index.html">Site</a><a href="./" aria-current="page">Data desk</a></div>
+</nav>
+
+<main class="desk">
+  <header class="head"><div class="col">
+    <h1>Data desk</h1>
+    <p>When NCRB publishes a new Prison Statistics India, add the new year to the sheets here. The data is checked before anything changes on the site, and the site is updated only when you press Publish.</p>
+  </div></header>
+
+  <figure class="wide" data-tab="Sign in" id="f-in">
+    <p class="ct">Sign in with your GitHub account</p>
+    <p class="cs">Only people added to the ISignalOfficial/prisonwatch repository can update the data.</p>
+    <div id="who"></div>
+    <div class="acts"><button type="button" class="go" id="signin">Sign in with GitHub</button><button type="button" id="signout" hidden>Sign out</button></div>
+    <p class="msg" id="m-in" role="status"></p>
+  </figure>
+
+  <figure class="wide" data-tab="Upload" id="f-up" hidden>
+    <p class="ct">Choose the updated sheets</p>
+    <p class="cs">Download a sheet, add the new year’s rows, save it, and choose it here. Sheets you leave alone stay as they are.</p>
+    <table class="sheets"><thead><tr><th>Sheet</th><th>What it holds</th><th>Current file</th><th>Updated file</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="acts"><button type="button" class="go" id="check" disabled>Check the data</button></div>
+    <p class="msg" id="m-up" role="status"></p>
+  </figure>
+
+  <figure class="wide" data-tab="Check and publish" id="f-rep" hidden>
+    <p class="ct" id="r-title">Report</p>
+    <p class="cs" id="r-sub"></p>
+    <div id="report"></div>
+    <div class="acts"><button type="button" class="go" id="publish" hidden>Publish to the site</button><button type="button" id="discard" hidden>Discard this update</button></div>
+    <p class="msg" id="m-rep" role="status"></p>
+  </figure>
+
+  <figure class="wide guide" data-tab="How to prepare the sheets">
+    <p class="ct">Rules for the sheets</p>
+    <ol>
+      <li><b>Start from the current file.</b> Download it above and add the new year’s rows. Keep the file type (.xlsx) and the first row of headings exactly as they are.</li>
+      <li><b>One row for each year, state and category,</b> the same way earlier years are laid out. Include the <i>Total (All India)</i>, <i>Total (States)</i> and <i>Total (UTs)</i> rows.</li>
+      <li><b>Spell states and categories exactly as in earlier years,</b> for example <i>Chhattisgarh</i>, <i>A &amp; N Islands</i>, <i>Upto 3 Months</i>. A name the site does not know stops the check.</li>
+      <li><b>Counts are whole numbers.</b> Leave the cell blank or write <i>-</i> when a state gave no figure, and write <i>Not published by NCRB</i> when NCRB did not publish that table.</li>
+      <li><b>Leave earlier years alone</b> unless NCRB corrected them. Any change to an earlier year is listed in the report so it can be checked.</li>
+      <li><b>The % columns are not used.</b> Fill them or leave them blank; the site works out its own shares.</li>
+      <li><b>Headline sheet:</b> add one row with the year, NCRB’s total undertrials and total prisoners, from the first pages of Prison Statistics India.</li>
+      <li><b>Offences:</b> new BNS offence names are allowed; the report lists them so the spelling can be checked.</li>
+    </ol>
+    <p class="cs">After publishing, the year ranges and opening sentences on every page update by themselves. Notes written for one year, such as which states did not report caste, stay as they are: tell the web team if a new note is needed.</p>
+  </figure>
+</main>
+
+<footer><div class="wide">
+  <div class="end"><span>PrisonWatch data desk</span><a href="https://www.isignal.in/" target="_blank" rel="noopener"><img src="https://www.isignal.in/images/logo.png?v=1" alt="ISignal"></a></div>
+</div></footer>
+
+<script src="admin.js?v=1"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@
 <meta property="og:description" content="The caste of undertrials, by state, 1998 to 2024, from NCRB Prison Statistics India.">
 <meta property="og:type" content="website">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,800;1,6..72,500&family=Fira+Sans:wght@400;700;900&family=Fira+Sans+Condensed:wght@400;700&family=Courier+Prime:wght@400;700&family=Big+Shoulders+Stencil+Display:wght@900&display=swap" rel="stylesheet" crossorigin="anonymous">
-<link rel="stylesheet" href="assets/site.css?v=59">
+<link rel="stylesheet" href="assets/site.css?v=60">
 </head>
 <body>
 <nav aria-label="Main">
@@ -33,23 +33,23 @@
       <p style="margin-top:10px">The file has a notes sheet listing gaps and corrections.</p>
     </div>
   </div>
-  <div class="end"><span>Data: NCRB, Prison Statistics India 1998 to 2024</span><a href="https://www.isignal.in/" target="_blank" rel="noopener"><img src="https://www.isignal.in/images/logo.png?v=59" alt="ISignal"></a></div>
+  <div class="end"><span>Data: NCRB, Prison Statistics India 1998 to 2024</span><a href="https://www.isignal.in/" target="_blank" rel="noopener"><img src="https://www.isignal.in/images/logo.png?v=1" alt="ISignal"></a></div>
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="assets/x/caste.js?v=59"></script>
-<script src="assets/site.js?v=59"></script>
+<script src="assets/x/caste.js?v=60"></script>
+<script src="assets/site.js?v=60"></script>
 <script>
 window.PAGE = {
   slug: 'caste', title: 'Caste',
-  intro: 'Persons from Scheduled Castes (SC), Scheduled Tribes (ST) and Other Backward Classes (OBC) made up 67.0% of undertrials in 2024, in states that reported caste. The OBC share rose from 26.6% in 1998 to 35.9%.',
+  intro: w => `Persons from Scheduled Castes (SC), Scheduled Tribes (ST) and Other Backward Classes (OBC) made up ${w.pct(w.share(['SC', 'ST', 'OBC']))} of undertrials in ${w.Y}, in states that reported caste. The OBC share ${w.up(w.share('OBC', w.Y0), w.share('OBC'))} from ${w.pct(w.share('OBC', w.Y0))} in ${w.Y0} to ${w.pct(w.share('OBC'))}.`,
   catLabel: 'Caste', cat: 'SC', wholeOf: 'undertrials',
   catTitle: c => c === 'Others' ? 'Undertrials Of Other Castes' : c + ' Undertrials',
   source: 'NCRB, Prison Statistics India 1998 to 2024',
   notes: ['NCRB did not publish caste for 2016. In 2024 Maharashtra, Delhi, Karnataka, Uttarakhand, Himachal Pradesh and Arunachal Pradesh did not provide caste data.'],
 };
 </script>
-<script src="assets/explore.js?v=59"></script>
+<script src="assets/explore.js?v=60"></script>
 </body>
 </html>

@@ -47,7 +47,7 @@
     const [x0, x1] = x.range(), g = s.append('g').style('pointer-events', 'none').style('display', 'none');
     const rule = g.append('line').attr('y1', top).attr('y2', bottom).attr('stroke', INK).attr('stroke-width', 1).attr('stroke-dasharray', '2 3');
     const dots = g.append('g');
-    s.append('rect').attr('x', x0 - 8).attr('y', top).attr('width', x1 - x0 + 16).attr('height', bottom - top).attr('fill', 'transparent')
+    s.append('rect').attr('x', x0 - 8).attr('y', top).attr('width', Math.max(0, x1 - x0 + 16)).attr('height', Math.max(0, bottom - top)).attr('fill', 'transparent')
       .on('pointermove', e => {
         const yr = Math.round(x.invert(d3.pointer(e)[0])), [a, b] = x.domain(), y = Math.max(a, Math.min(b, yr)), r = at(y);
         if (!r) { g.style('display', 'none'); tipOff(); return; }
@@ -59,6 +59,16 @@
       .on('pointerleave', () => { g.style('display', 'none'); tipOff(); });
   }
   const rowsHtml = (head, rows) => `<div class="h">${esc(head)}</div>` + rows.map(([n, v, f]) => `<div class="r${f ? ' f' : ''}"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('');
+
+  /* A share in words: 72.4 -> "nearly three in four", 48.1 -> "nearly half". */
+  const NUM = ['', 'one', 'two', 'three', 'four', 'five'];
+  function ratio(p, capital) {
+    const F = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5]].map(([a, b]) => [a, b, (a / b) * 100]);
+    const [a, b, v] = F.reduce((x, y) => (Math.abs(y[2] - p) < Math.abs(x[2] - p) ? y : x));
+    const lead = Math.abs(v - p) < 0.6 ? '' : p < v ? 'nearly ' : 'more than ';
+    let t = lead + (b === 2 ? 'half' : `${NUM[a] || a} in ${NUM[b] || b}`);
+    return capital ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  }
 
   /* Line with three labels: first, peak, last. */
   function line(el, data, o = {}) {
@@ -383,7 +393,7 @@
     fc.features.forEach(f => s.append('path').attr('d', path(f)).attr('fill', NAVY).attr('stroke', PAPER).attr('stroke-width', 1));
   }
 
-  window.PW = { mobile, inr, pct, line, bandArea, smallLines, rangeSlider, multiLine, indiaMap, cardLine, gapNote, shapeOf, loadIndia,
+  window.PW = { mobile, inr, pct, ratio, line, bandArea, smallLines, rangeSlider, multiLine, indiaMap, cardLine, gapNote, shapeOf, loadIndia,
     PLACES, BINS, RAMP, COLORS: { INK, MUTED, NAVY, HAIR, TINT, GREY, MID } };
   let t;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => window.PWdraw && window.PWdraw(), 150); });

@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "built": false,
+ "new_years": [],
+ "errors": [],
+ "warnings": [],
+ "sheets": [
+  {
+   "sheet": "inmate_population",
+   "text": "2005 to 2024, no new year"
+  },
+  {
+   "sheet": "confinement_duration",
+   "text": "1998 to 2024, no new year"
+  },
+  {
+   "sheet": "education",
+   "text": "1998 to 2024, no new year"
+  },
+  {
+   "sheet": "age",
+   "text": "2005 to 2024, no new year"
+  },
+  {
+   "sheet": "religion",
+   "text": "1998 to 2024, no new year"
+  },
+  {
+   "sheet": "caste",
+   "text": "1998 to 2024, no new year"
+  },
+  {
+   "sheet": "offences",
+   "text": "1997 to 2024, no new year"
+  }
+ ]
+}

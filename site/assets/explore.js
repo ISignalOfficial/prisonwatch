@@ -106,13 +106,21 @@
     return { owner, value };
   }
 
+  // numbers for the page's opening sentence: % of India's undertrials in a year, of those whose category was reported
+  const others = X.cats.filter(c => c !== 'Total');
+  const pick = (cs, y) => { const i = iy(y), sum = list => list.reduce((t, c) => (t == null || raw('India', c, 'Total')[i] == null ? null : t + raw('India', c, 'Total')[i]), 0);
+    const n = sum(cs), d = sum(others); return n != null && d ? (n / d) * 100 : null; };
+  const W = { Y: Y1, Y0, pct, ratio: (p, c) => P.ratio(p, c), up: (a, b) => moved(a, b).toLowerCase(),
+    share: (cs, y = Y1) => pick([].concat(cs), y), first: cs => ys.find(y => pick([].concat(cs), y) != null) };
+  const intro = typeof PG.intro === 'function' ? PG.intro(W) : PG.intro;
+
   // page frame
   const yearOpts = ys.slice().reverse();
   const sel = (k, lab) => `<label>${lab}<select data-k="${k}"></select></label>`;
   const gsel = k => (X.genders ? sel(k, 'Gender') : '');
   const pill = (k, a, b) => `<div class="cm" role="group" aria-label="Show"><button type="button" data-mk="${k}" data-v="n">${a}</button><button type="button" data-mk="${k}" data-v="share">${b}</button></div>`;
   $('x').innerHTML = `
-    <header class="head"><div class="col"><h1>${PG.title}</h1><p>${PG.intro}</p></div></header>
+    <header class="head"><div class="col"><h1>${PG.title}</h1><p>${intro}</p></div></header>
     <section class="xsec first">
       <h2 id="h1"></h2><p class="dek">${PG.top ? 'The biggest ' + PG.catLabel.toLowerCase() + 's' : 'Every ' + PG.catLabel.toLowerCase().replace(/ \(.*\)/, '')} over time</p>
       <div class="cf">${sel('state', 'State or Union Territory')}${sel('cat1', PG.catLabel)}${gsel('g1')}${pill('m1', 'Number', 'Share')}</div>
