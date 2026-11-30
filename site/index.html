@@ -142,8 +142,9 @@
   const moved = (a, b) => (b > a ? 'Rose' : b < a ? 'Fell' : 'Stayed');
   // size a select in a sentence to its chosen option, not its longest one
   const ctx = document.createElement('canvas').getContext('2d');
-  const fit = sel => { const cs = getComputedStyle(sel); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    sel.style.width = Math.ceil(ctx.measureText(sel.options[sel.selectedIndex].text).width + 34) + 'px'; };
+  const fit = sel => { const o = sel.options[sel.selectedIndex]; if (!o) return;
+    const cs = getComputedStyle(sel); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    sel.style.width = Math.ceil(ctx.measureText(o.text).width + 34) + 'px'; };
   const opts = (sel, items, pick) => { sel.innerHTML = items.map(v => `<option ${v === pick ? 'selected' : ''}>${v}</option>`).join(''); fit(sel); };
   document.querySelectorAll('.ask select').forEach(sel => sel.addEventListener('change', () => fit(sel)));
   document.fonts.ready.then(() => document.querySelectorAll('.ask select').forEach(fit));
