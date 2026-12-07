@@ -118,7 +118,7 @@ def fix_typos(df, keys, dim, name):
             if 1990 <= v <= 2030 and 0 <= new <= 5:
                 LOG.append(f"{name}: {k} {df.at[i, dim]} {v:.0f} -> {new:.0f} (typo in source)")
                 df.at[i, "count"] = new
-                df.at[i, "note"] = f"corrected typo in source ({v:.0f}); = total minus other categories"
+                df.at[i, "note"] = f"corrected typo in source (the cell showed {v:.0f}); = total minus other categories"
                 break
     return df
 
@@ -247,13 +247,16 @@ for name, col, out in [("education", "Education Profile", "education"), ("religi
     df = fix_typos(df, ["year", "state"], out, name)
     df = flag_mismatch(df, ["year", "state"], out, name)
     df = add_share(df, ["year", "state"], out)
-    extra = {"religion": ["Religion and caste were not published by NCRB for 2016 (rows kept, count blank)."],
+    RULE = ("Coverage: undertrials held in the states that reported {0}, as a share of all undertrials in India. "
+            "Where coverage is below 95%, the site draws that year as a hollow point, and any change between two years "
+            "is counted only over the states that reported {0} in both years.")
+    extra = {"religion": ["Religion and caste were not published by NCRB for 2016 (rows kept, count blank).",
+                          "Maharashtra gave no religion breakdown from 2018 to 2024.", RULE.format("religion")],
              "caste": ["Religion and caste were not published by NCRB for 2016 (rows kept, count blank).",
-                       "In 2024 Arunachal, Himachal, Karnataka, Maharashtra, Uttarakhand and Delhi gave no caste breakdown.",
+                       "Maharashtra gave no caste breakdown from 2018 to 2024.",
+                       "In 2024 Arunachal, Himachal, Karnataka, Maharashtra, Uttarakhand and Delhi gave no caste breakdown.", RULE.format("caste"),
                        "2012 caste was shifted one column in the source sheet; replaced with NCRB PSI 2012 Table 5.2 (verified)."],
              "education": []}[name]
-    if name == "religion":
-        extra.append("In 2024 Maharashtra gave no religion breakdown.")
     save(df, out, ["year", "state", "state_type", out, "count", "share_pct", "note"], COMMON_NOTES + extra)
 
 # ---------------- 5. age ----------------
@@ -427,15 +430,46 @@ for f in OUT.glob("*.xlsx"):
             miss.append((f.stem, s, y, len(m)))
 LOG.append(f"states: {len(st)} rows; state-years without exactly one match: {len(miss)} {miss[:5]}")
 
+# rates per 100,000 people: each year's own population when data/source/population.xlsx exists (see population.py)
+if (SRC / "population.xlsx").exists():
+    POP_NOTES = ["Rates per 100,000 people on the site use each year's own population from data/source/population.xlsx "
+                 "(matched to these boundary periods), and are labelled 'per 100,000 people (population of that year)'.",
+                 "population_2011 below is kept for reference only."]
+else:
+    POP_NOTES = ["Rate per 100,000 people = count / population_2011 * 100000. Census 2011 is far from most years "
+                 "(India's population grew about 15% by 2024), so the site shows rates for the latest year only, "
+                 "labelled 'per 100,000 people (Census 2011)'. Add data/source/population.xlsx (year, state, population, source) "
+                 "to use each year's own population."]
 with pd.ExcelWriter(OUT / "states.xlsx") as w:
     st.to_excel(w, sheet_name="states", index=False)
     pd.DataFrame({"notes": [
         "One row per state/UT per boundary period. Match a data row where state = state and from_year <= year <= to_year (blank to_year = still current).",
         "population_2011 = Census 2011 population for the boundaries that state had in that period (e.g. undivided Andhra Pradesh up to 2013).",
         "Splits: AP -> AP + Telangana (2014); MP -> MP + Chhattisgarh, Bihar -> Bihar + Jharkhand, UP -> UP + Uttarakhand (2001 in NCRB data); J&K -> J&K + Ladakh (2020 in NCRB data). Merger: DNH + Daman & Diu (2020).",
-        "Per-lakh rate = count / population_2011 * 100000. Census 2011 is the latest census: rates for years far from 2011 are approximate (India's population grew ~15% by 2024), so use them to compare states within a year, and label them 'per lakh population (Census 2011)'.",
+        *POP_NOTES,
         "Andhra Pradesh / Telangana split uses the official post-2014 figures (includes the 7 Khammam mandals moved to AP). Ladakh = Leh + Kargil districts.",
         "Do not compare an undivided state (e.g. AP 2013) directly with its later residuary state (AP 2014) without noting the boundary change.",
     ]}).to_excel(w, sheet_name="notes", index=False)
+
+# coverage of each breakdown: undertrials in the states that reported it, as a % of all undertrials in India (coverage.py)
+from coverage import coverage, BREAKDOWNS
+from rules import COVER_MIN
+COV = coverage()
+for key, (file, _, _) in BREAKDOWNS.items():
+    f = OUT / f"{file}.xlsx"
+    d = pd.read_excel(f, sheet_name="data")
+    n = pd.read_excel(f, sheet_name="notes")
+    cv = COV[key]
+    d["coverage_pct"] = d.year.map(lambda y: cv[int(y)][0] if int(y) in cv else None)
+    d["missing_states"] = d.year.map(lambda y: "; ".join(cv[int(y)][1]) if int(y) in cv else None)
+    d["count"] = d["count"].astype("Int64")
+    extra = [f"coverage_pct = undertrials held in the states that reported this breakdown in the year, as a % of all undertrials in India "
+             f"(the same for every row of a year). missing_states = states and UTs with undertrials that gave no breakdown that year. "
+             f"On the site a year below {COVER_MIN}% is drawn as a hollow point, and a change between two years is counted only over "
+             f"the states that reported in both years. Blank = nothing published for that year."]
+    with pd.ExcelWriter(f) as w:
+        d.to_excel(w, sheet_name="data", index=False)
+        pd.concat([n, pd.DataFrame({"notes": extra})], ignore_index=True).to_excel(w, sheet_name="notes", index=False)
+LOG.append("coverage columns added: " + ", ".join(f for f, _, _ in BREAKDOWNS.values()))
 
 print("\n".join(LOG))

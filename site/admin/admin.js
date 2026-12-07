@@ -1,5 +1,7 @@
 /* PrisonWatch data desk.
-   1. Sign in with GitHub, through the sign-in service (worker/signin.js), which sends the browser back here with #token=...
+   1. Sign in with GitHub, through the sign-in service (worker/signin.js) and the PrisonWatch GitHub App, which is
+      installed on this repository only. The service sends the browser back here with #token=...; the token is
+      taken out of the address bar at once and kept in sessionStorage only (gone when the tab closes).
    2. The chosen sheets go to the data-update branch in one commit. The "Check data" workflow checks them,
       rebuilds the site's data on that branch and writes data/report.json.
    3. Publish merges data-update into main, which runs the "Publish site" workflow. Discard deletes the branch. */
@@ -18,11 +20,19 @@
     ['religion', 'Religion', 'Hindu, Muslim, Sikh, Christian and others'],
     ['caste', 'Caste', 'SC, ST, OBC and others'],
     ['offences', 'Offences', 'Charges under the IPC and the BNS'],
+    // optional: the site works without them
+    ['population', 'Population (optional)', 'Population of each state, every year, for rates per 100,000 people', 'Columns: year, state, population, source'],
+    ['benchmarks', 'Population shares', 'Each caste and religion group’s share of India’s population (Census 2011)'],
+    ['census2011_groups', 'State population shares (optional)', 'Each group’s share of each state’s population', 'Columns: state, group, share'],
   ];
   const $ = id => document.getElementById(id);
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const chosen = {};
+  // ---------- sign-in token: read it from the address before anything else, then wipe the address ----------
+  const back = new URLSearchParams(location.hash.slice(1));
+  const returned = back.has('token') || back.has('error');
+  if (returned) history.replaceState(null, '', location.pathname + location.search);
   let token = sessionStorage.getItem('pw-token'), pending = false;
 
   function say(id, text, bad, busy) {
@@ -39,6 +49,7 @@
         opts.body ? { 'Content-Type': 'application/json' } : {}),
     }));
     if (r.status === 401) { signOut(); throw new Error('Your sign-in has expired. Please sign in again.'); }
+    if (r.status === 404 && path === `/repos/${REPO}`) { const e = new Error(`The PrisonWatch GitHub App cannot see ${REPO}. Ask ISignal to install the app on the repository and to give this account write access.`); e.status = 404; throw e; }
     if (r.status === 204) return null;
     const j = await r.json().catch(() => null);
     if (!r.ok) { const e = new Error((j && j.message) || `GitHub said ${r.status}`); e.status = r.status; throw e; }
@@ -56,13 +67,20 @@
   const unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), c => c.charCodeAt(0)));
 
   // ---------- sign in ----------
-  const back = new URLSearchParams(location.hash.slice(1));
-  if (back.has('token') || back.has('error')) {
-    history.replaceState(null, '', location.pathname);
+  if (returned) {
     const okState = back.get('state') && back.get('state') === sessionStorage.getItem('pw-state');
     sessionStorage.removeItem('pw-state');
-    if (okState && back.get('token')) { token = back.get('token'); sessionStorage.setItem('pw-token', token); }
-    else say('m-in', back.get('error') ? `Sign-in did not work: ${back.get('error')}` : 'Sign-in did not work. Please try again.', true);
+    if (okState && back.get('token')) {
+      token = back.get('token');
+      sessionStorage.setItem('pw-token', token);
+      const life = Number(back.get('expires_in'));
+      if (life > 0) sessionStorage.setItem('pw-expires', String(Date.now() + life * 1000));
+    } else say('m-in', back.get('error') ? `Sign-in did not work: ${back.get('error')}` : 'Sign-in did not work. Please try again.', true);
+  }
+  // GitHub App tokens last eight hours; past that, ask for a fresh sign-in
+  if (token && Number(sessionStorage.getItem('pw-expires')) && Date.now() > Number(sessionStorage.getItem('pw-expires')) - 60e3) {
+    signOut();
+    say('m-in', 'Your sign-in has expired. Please sign in again.', true);
   }
   $('signin').onclick = () => {
     if (!SIGNIN) { say('m-in', 'Sign-in is not set up yet. The web team needs to add the sign-in service address to admin.js.', true); return; }
@@ -71,8 +89,10 @@
     location.href = `${SIGNIN}/login?state=${state}`;
   };
   function signOut() {
+    // ask GitHub to cancel the token too, so a copy of it stops working; the page does not wait for the answer
+    if (token && SIGNIN) fetch(`${SIGNIN}/revoke`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }), keepalive: true }).catch(() => {});
     token = null;
-    sessionStorage.removeItem('pw-token');
+    ['pw-token', 'pw-expires', 'pw-state'].forEach(k => sessionStorage.removeItem(k));
     $('who').innerHTML = '';
     $('signin').hidden = false; $('signout').hidden = true;
     $('f-up').hidden = true; $('f-rep').hidden = true;
@@ -98,8 +118,8 @@
   }
 
   // ---------- choose sheets ----------
-  $('rows').innerHTML = SHEETS.map(([k, name, what]) => `<tr id="row-${k}"><td>${name}</td><td>${what}</td>
-    <td><a href="https://github.com/${REPO}/raw/main/data/source/${k}.xlsx">${k}.xlsx</a></td>
+  $('rows').innerHTML = SHEETS.map(([k, name, what, cols]) => `<tr id="row-${k}"><td>${name}</td><td>${what}</td>
+    <td>${cols ? esc(cols) : `<a href="https://github.com/${REPO}/raw/main/data/source/${k}.xlsx">${k}.xlsx</a>`}</td>
     <td><label class="pick">Choose file<input type="file" accept=".xlsx" data-k="${k}"></label><span class="chosen" id="c-${k}"></span></td></tr>`).join('');
   $('rows').addEventListener('change', e => {
     const k = e.target.dataset.k, f = e.target.files[0];

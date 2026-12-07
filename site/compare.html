@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare | PrisonWatch by ISignal</title>
+<meta name="description" content="Compare undertrials in up to four states, measure by measure, with India as a reference, from NCRB Prison Statistics India.">
+<meta property="og:title" content="Compare | PrisonWatch by ISignal">
+<meta property="og:description" content="Undertrials in up to four states, side by side.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,800;1,6..72,500&family=Fira+Sans:wght@400;700;900&family=Fira+Sans+Condensed:wght@400;700&family=Courier+Prime:wght@400;700&family=Big+Shoulders+Stencil+Display:wght@900&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/site.css?v=82">
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="brand" href="index.html">Prison<em>Watch</em> <span>by ISignal</span></a>
+  <div class="links"></div>
+</nav>
+
+<main id="x">
+  <header class="head col">
+    <h1>Compare states</h1>
+    <p id="c-line"></p>
+  </header>
+  <div class="chips" id="chips"></div>
+  <div class="cf"><div class="cm" id="sw" role="group" aria-label="View"><button type="button" data-k="latest" aria-pressed="true">Latest year</button><button type="button" data-k="time" aria-pressed="false">Over time</button></div></div>
+  <div id="c-tools"></div>
+  <div id="out"></div>
+</main>
+
+<footer><div class="wide">
+  <div class="cols">
+    <div>
+      <h2>About these figures</h2>
+      <p>Each row shows every state as a grey dot, the states chosen in colour, India as a dashed line and the median state as a tick below. Ranks are among states and Union Territories; places with fewer than 500 undertrials are shown but not ranked. Undertrials are counted where they are held, not where they live; Delhi (Tihar) and Chandigarh hold people from neighbouring states.</p>
+    </div>
+    <div>
+      <h2>Download the data</h2>
+      <ul>
+        <li><a href="data/inmate_population.xlsx" download>Inmate Population</a></li>
+        <li><a href="data/confinement_duration.xlsx" download>Confinement Duration</a></li>
+        <li><a href="data/caste.xlsx" download>Caste</a></li>
+        <li><a href="data/religion.xlsx" download>Religion</a></li>
+        <li><a href="data/education.xlsx" download>Education</a></li>
+        <li><a href="data/age.xlsx" download>Age</a></li>
+        <li><a href="data/offences.xlsx" download>IPC Offences</a></li>
+        <li><a href="data/states.xlsx" download>States and population</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="end"><span>Data: NCRB, Prison Statistics India 1998 to 2024; Census 2011</span><a href="https://www.isignal.in/" target="_blank" rel="noopener"><img src="https://www.isignal.in/images/logo.png?v=1" alt="ISignal"></a></div>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="assets/measures.js?v=82"></script>
+<script src="assets/site.js?v=82"></script>
+<script src="assets/tools.js?v=82"></script>
+<script>
+(function () {
+  const P = window.PW, T = window.MT, M = T.M, $ = id => document.getElementById(id);
+  const Y = String(M.latest), pct = P.pct, MAX = 4;
+  const OPTS = P.STATES.filter(s => T.ut(Y, s) !== undefined);
+  const q = new URLSearchParams(location.hash.slice(1));
+  // the states chosen, in the address (#states=Bihar,Kerala); else the state chosen for the site
+  let sel = (q.get('states') || '').split(',').map(s => s.trim()).filter(s => OPTS.includes(s)).slice(0, MAX);
+  if (!q.has('states') && OPTS.includes(P.getState())) sel = [P.getState()];
+  let view = q.get('view') === 'time' ? 'time' : 'latest', CSVROWS = [];
+  const save = () => {
+    const p = new URLSearchParams(location.hash.slice(1));
+    p.set('states', sel.join(',')); if (view === 'time') p.set('view', 'time'); else p.delete('view');
+    history.replaceState(null, '', '#' + p.toString().replace(/%2C/g, ','));
+  };
+  const colour = s => T.SERIES[sel.indexOf(s)];
+  window.addEventListener('pw:state', e => { const s = e.detail; if (OPTS.includes(s) && !sel.includes(s)) { sel = sel.concat(s).slice(-MAX); draw(); } });
+  $('sw').onclick = e => { const k = e.target.dataset.k; if (!k) return; view = k; $('sw').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); draw(); };
+
+  function chips() {
+    $('chips').innerHTML = sel.map(s => `<span class="chip" style="--c:${colour(s)}"><i></i>${s}<button type="button" data-rm="${s}" aria-label="Remove ${s}">×</button></span>`).join('')
+      + (sel.length < MAX ? `<label class="add">Add a state <select id="add"><option value="">Choose…</option>${OPTS.filter(s => !sel.includes(s)).map(s => `<option>${s}</option>`).join('')}</select></label>` : '<span class="full">Four states at most</span>');
+    $('chips').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { sel = sel.filter(s => s !== b.dataset.rm); draw(); });
+    if ($('add')) $('add').onchange = e => { if (e.target.value) { sel = sel.concat(e.target.value); draw(); } };
+  }
+
+  function draw() {
+    save(); chips();
+    $('c-line').textContent = sel.length ? `${P.andList(sel)}${sel.length > 1 ? ' against each other and' : ''} against India, measure by measure${view === 'latest' ? `, in ${Y}` : ', over time'}.`
+      : 'Choose up to four states to compare. India is always shown for reference.';
+    T.pageTools('#c-tools', { csv: () => CSVROWS, years: () => (view === 'latest' ? Y : `${Math.min(...M.measures.map(m => m.years[0]))} to ${M.latest}`),
+      title: () => `Undertrials in ${P.andList(sel.concat('India'))} compared, ${view === 'latest' ? Y : 'over time'}` });
+    const out = $('out'); out.innerHTML = '';
+    CSVROWS = [['Measure', 'Year'].concat(sel.flatMap(s => [s, `${s} rank`]), ['India', 'Median state', 'Unit'])];
+    M.groups.forEach(([gid, glabel]) => {
+      const ms = M.measures.filter(m => m.group === gid);
+      const sec = document.createElement('section');
+      sec.className = 'xsec pgroup';
+      sec.innerHTML = `<h2>${glabel}</h2>`;
+      if (view === 'latest') {
+        const tb = document.createElement('div');
+        tb.className = 'ctable'; tb.style.setProperty('--n', sel.length);
+        tb.innerHTML = `<div class="crow chead"><span>Measure</span><span>Every state</span>${sel.map(s => `<span style="color:${colour(s)}">${s}</span>`).join('')}<span>India</span></div>`;
+        ms.forEach(m => {
+          const y = String(m.id === 'ut_rate' ? M.rate.years[M.rate.years.length - 1] : m.year), r = T.ranking(m.id, y), md = T.median(r.ranked.map(d => d[1]));
+          const cell = s => { const v = T.val(m.id, y, s), tp = m.id === 'topcharge' && T.top(y, s);
+            return v == null ? `<span class="why">${T.reason(m, y, s)}</span>` : `<b>${T.fmt(m, v)}</b>${tp ? `<small>${tp[0]}</small>` : ''}<small>${T.rankOf(m.id, y, s) || ''}</small>`; };
+          const it = m.id === 'topcharge' && T.top(y, 'India'), flag = T.coverFlag(m, y, 'India');
+          const row = document.createElement('div');
+          row.className = 'crow';
+          row.innerHTML = `<span class="mlab"><b>${m.label}</b><small>${y}${md != null ? ` · median state ${T.fmt(m, md)}` : ''}</small>${flag ? `<small class="flag">India: ${flag}</small>` : ''}</span><span class="mstrip"></span>`
+            + sel.map(s => `<span class="mval">${cell(s)}</span>`).join('') + `<span class="mval">${T.fmt(m, T.val(m.id, y, 'India'))}${it ? `<small>${it[0]}</small>` : ''}</span>`;
+          tb.appendChild(row);
+          requestAnimationFrame(() => T.strip(row.querySelector('.mstrip'), m.id, y, sel.map(s => [s, colour(s)]), { median: true }));
+          CSVROWS.push([m.label, y].concat(sel.flatMap(s => [T.val(m.id, y, s) ?? T.reason(m, y, s), T.rankOf(m.id, y, s) || '']), [T.val(m.id, y, 'India'), md, T.unitText(m)]));
+        });
+        sec.appendChild(tb);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'smgrid';
+        ms.forEach(m => {
+          const yrs = T.yearsOf(m).map(String), cell = document.createElement('div');
+          cell.className = 'sm';
+          cell.innerHTML = `<p class="mt">${m.label}</p><div class="smc"></div>`;
+          grid.appendChild(cell);
+          if (yrs.length < 2) { cell.querySelector('.smc').innerHTML = `<p class="bnote nofig">${T.reason(m, '1998', 'India')}. See Latest year.</p>`; return; }
+          const ser = sel.map(s => [s, yrs.map(y => [+y, T.val(m.id, y, s) ?? null]), colour(s)]).concat([['India', yrs.map(y => [+y, T.val(m.id, y, 'India') ?? null]), T.INDIA, true]]);
+          requestAnimationFrame(() => T.lines(cell.querySelector('.smc'), ser, { fmt: v => T.fmt(m, v), noLabels: true, h: 190, label: m.label,
+            yFmt: m.unit === 'number' ? (v => (v >= 1000 ? v / 1000 + 'k' : v)) : null }));
+          yrs.forEach(y => CSVROWS.push([m.label, y].concat(sel.flatMap(s => [T.val(m.id, y, s) ?? '', '']), [T.val(m.id, y, 'India') ?? '', '', T.unitText(m)])));
+        });
+        sec.appendChild(grid);
+        const key = document.createElement('div');
+        key.className = 'key';
+        key.innerHTML = sel.map(s => `<span><i style="background:${colour(s)}"></i>${s}</span>`).join('') + `<span><i style="background:${T.INDIA}"></i>India (dashed)</span>`;
+        sec.insertBefore(key, grid);
+      }
+      out.appendChild(sec);
+    });
+  }
+  window.PWdraw = draw;
+  draw();
+})();
+</script>
+</body>
+</html>

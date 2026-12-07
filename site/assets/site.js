@@ -58,6 +58,14 @@
       })
       .on('pointerleave', () => { g.style('display', 'none'); tipOff(); });
   }
+  /* A dashed rule at one year (o.mark = [year, label]), e.g. 2024, when NCRB began counting IPC and BNS together. */
+  function markYear(s, x, top, bottom, mk, small) {
+    if (!mk || mk[0] < x.domain()[0] || mk[0] > x.domain()[1]) return;
+    const g = s.append('g').style('pointer-events', 'none');
+    g.append('line').attr('x1', x(mk[0])).attr('x2', x(mk[0])).attr('y1', top).attr('y2', bottom).attr('stroke', MUTED).attr('stroke-width', 1).attr('stroke-dasharray', '4 3');
+    if (mk[1] && !small) g.append('text').attr('x', x(mk[0]) - 5).attr('y', top + 2).attr('dy', '0.7em').attr('text-anchor', 'end')
+      .attr('font-size', T() - 2).attr('font-weight', 700).attr('fill', MUTED).text(mk[1]);
+  }
   const rowsHtml = (head, rows) => `<div class="h">${esc(head)}</div>` + rows.map(([n, v, f]) => `<div class="r${f ? ' f' : ''}"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('');
 
   /* A share in words: 72.4 -> "nearly three in four", 48.1 -> "nearly half". */
@@ -74,6 +82,7 @@
   function line(el, data, o = {}) {
     const m = mobile(), H = m ? 240 : 320, mg = { t: 34, r: m ? 70 : 92, b: 32, l: m ? 30 : 40 };
     const { s, w } = box(el, H);
+    const full = data; data = data.filter(d => d[1] != null);
     const x = d3.scaleLinear().domain(d3.extent(data, d => d[0])).range([mg.l + 6, w - mg.r]);
     const y = d3.scaleLinear().domain([0, o.yMax || d3.max(data, d => d[1]) * 1.15]).range([H - mg.b, mg.t]);
     s.append('g').attr('transform', `translate(0,${H - mg.b})`)
@@ -84,8 +93,10 @@
       .call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', HAIR))
       .selectAll('text').attr('font-size', T()).attr('fill', MUTED);
     if (o.yTitle) s.append('text').attr('x', 0).attr('y', 14).attr('font-size', T() - 2).attr('font-weight', 700).attr('fill', INK).text(o.yTitle);
-    s.append('path').datum(data).attr('fill', 'none').attr('stroke', NAVY).attr('stroke-width', m ? 2 : 2.5)
-      .attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])));
+    const byYr = new Map(full.filter(d => d[0] >= x.domain()[0] && d[0] <= x.domain()[1]).map(d => [d[0], d[1]]));
+    const pts = d3.range(x.domain()[0], x.domain()[1] + 1).map(yr => [yr, byYr.has(yr) ? byYr.get(yr) : null]);
+    s.append('path').datum(pts).attr('fill', 'none').attr('stroke', NAVY).attr('stroke-width', m ? 2 : 2.5)
+      .attr('d', d3.line().defined(d => d[1] != null).x(d => x(d[0])).y(d => y(d[1])));
     const pk = data.reduce((a, b) => (b[1] > a[1] ? b : a)), first = data[0], last = data[data.length - 1];
     [[first, 'start', -12, 0], [pk, 'middle', -12, 0], [last, 'start', 0, 10]].forEach(([d, anchor, dy, dx], i) => {
       if (i === 1 && (pk === first || pk === last)) return;
@@ -154,6 +165,21 @@
     return `Data for ${list} is not available.`;
   }
 
+  /* Coverage of a breakdown, from the data files: cov {year: [percent, [states that gave none]]}.
+     Returns weak {year: tooltip note} for years below 95% within [lo, hi], and the line that goes under the chart. */
+  const andList = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  function cover(cov, lo = -Infinity, hi = Infinity, min = 95) {
+    const weak = {}, low = [];
+    Object.entries(cov || {}).forEach(([y, [p, miss]]) => {
+      y = +y; if (y < lo || y > hi || p >= min) return;
+      weak[y] = `Covers ${Math.round(p)}% of undertrials. No breakdown from: ${andList(miss)}.`; low.push(y);
+    });
+    low.sort((a, b) => a - b);
+    const runs = []; low.forEach(y => { const r = runs[runs.length - 1]; if (r && r[1] === y - 1) r[1] = y; else runs.push([y, y]); });
+    const yrs = runs.map(([a, b]) => (a === b ? a : b === a + 1 ? `${a}, ${b}` : `${a} to ${b}`));
+    return { weak, line: low.length ? `Hollow points (${andList(yrs)}) cover less than ${min}% of undertrials, because some states gave no breakdown.` : '' };
+  }
+
   /* The map card's line: every year for one place, the picked year marked. data [[year, n]], o.year, o.fmt */
   function cardLine(el, data, o = {}) {
     const node = document.querySelector(el), W = node.clientWidth || 260, F = o.fmt || inr;
@@ -211,7 +237,8 @@
       const top = o.shared ? sharedMax : d3.max(pts.concat(o.ref || []).filter(d => d[1] != null), d => d[1]) || 1;
       const y = d3.scaleLinear().domain([0, top]).range([H - mg.b, mg.t]);
       s.append('line').attr('x1', mg.l).attr('x2', pw - mg.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', HAIR);
-      const ln0 = d3.line().x(d => x(d[0])).y(d => y(d[1])), ln = d => ln0(d.filter(p => p[1] != null));
+      const ln = d3.line().defined(p => p[1] != null).x(d => x(d[0])).y(d => y(d[1]));
+      markYear(s, x, mg.t, H - mg.b, o.mark, true);
       if (o.ref) s.append('path').datum(o.ref).attr('fill', 'none').attr('stroke', MID).attr('stroke-width', 1.5).attr('stroke-dasharray', '3 3').attr('d', ln);
       s.append('path').datum(data).attr('fill', 'none').attr('stroke', o.color || NAVY).attr('stroke-width', m ? 2 : 2.5).attr('d', ln);
       s.append('circle').attr('cx', x(last[0])).attr('cy', y(last[1])).attr('r', 3.5).attr('fill', o.color || NAVY);
@@ -222,7 +249,8 @@
         const rows = [], dots = [];
         if (dm.get(yr) != null) { rows.push([lab, F(dm.get(yr)), true]); dots.push([y(dm.get(yr)), o.color || NAVY]); }
         if (rm.get(yr) != null) { rows.push([o.refName || 'India', F(rm.get(yr))]); dots.push([y(rm.get(yr)), MID]); }
-        return rows.length ? { html: rowsHtml(yr, rows), dots } : null;
+        const note = (o.yearNote || {})[yr];
+        return rows.length ? { html: rowsHtml(yr, rows) + (note ? `<div class="n">${esc(note)}</div>` : ''), dots } : null;
       });
     });
   }
@@ -294,8 +322,10 @@
     const mg = { t: 34, r: Math.min(lw + 14, m ? 140 : 260), b: 32, l: m ? 30 : 40 };
     const { s, w } = box(el, H);
     const all = ser.flatMap(d => d[1]);
-    const x = d3.scaleLinear().domain(d3.extent(all, d => d[0])).range([mg.l + 6, w - mg.r]);
-    const y = d3.scaleLinear().domain([0, d3.max(all, d => d[1]) * 1.1]).nice().range([H - mg.b, mg.t]);
+    // o.domain keeps the years asked for even where a place has no figures yet; o.before = [first year, text] fills that stretch
+    const x = d3.scaleLinear().domain(o.domain || d3.extent(all, d => d[0])).range([mg.l + 6, w - mg.r]);
+    const refs = (o.refs || []).filter(r => r[1] != null);
+    const y = d3.scaleLinear().domain([0, d3.max(all.map(d => d[1]).concat(refs.map(r => r[1]))) * 1.1]).nice().range([H - mg.b, mg.t]);
     const span = x.domain()[1] - x.domain()[0];
     s.append('g').attr('transform', `translate(0,${H - mg.b})`)
       .call(d3.axisBottom(x).ticks(Math.min(span, m ? 4 : 7)).tickFormat(d3.format('d')).tickSize(0).tickPadding(10))
@@ -305,14 +335,45 @@
       .call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', HAIR))
       .selectAll('text').attr('font-size', T()).attr('fill', MUTED);
     if (o.yTitle) s.append('text').attr('x', 0).attr('y', 14).attr('font-size', T() - 2).attr('font-weight', 700).attr('fill', INK).text(o.yTitle);
-    // a year with no figure is skipped: the line joins the years either side
-    const ln0 = d3.line().x(d => x(d[0])).y(d => y(d[1])), ln = d => ln0(d.filter(p => p[1] != null));
+    markYear(s, x, mg.t - 6, H - mg.b, o.mark);
+    if (o.before && o.before[0] > x.domain()[0]) {
+      const x0 = x(x.domain()[0]), x1 = x(Math.min(o.before[0], x.domain()[1])) - 8;
+      s.append('rect').attr('x', x0).attr('y', mg.t).attr('width', Math.max(0, x1 - x0)).attr('height', H - mg.b - mg.t).attr('fill', TINT).attr('opacity', 0.6);
+      if (x1 - x0 > 90) s.append('text').attr('x', (x0 + x1) / 2).attr('y', (mg.t + H - mg.b) / 2).attr('text-anchor', 'middle').attr('font-size', T() - 1)
+        .attr('font-style', 'italic').attr('fill', MUTED).text(o.before[1]);
+    }
+    // o.refs [[name, value]]: dashed lines, e.g. each group's share of the population, in its line's shade
+    const shadeOf = n => { const k = ser.findIndex(d => d[0] === n); return k < 0 ? MID : SHADES[k] || MID; };
+    // labels sit in a year no line covers (the 2016 gap), else at the left edge
+    const allYrs = new Set(all.map(d => d[0])), hole = d3.range(x.domain()[0] + 1, x.domain()[1]).find(yr => !allYrs.has(yr));
+    // one label per group of lines too close to label apart ("Population: Christian 2.3%, Sikh 1.7%")
+    const sorted = refs.slice().sort((a, b) => b[1] - a[1]), groups = [];
+    sorted.forEach(r => { const g = groups[groups.length - 1]; if (g && y(r[1]) - y(g[0][1]) < T() + 2) g.push(r); else groups.push([r]); });
+    groups.forEach(gr => {
+      const g = s.append('g');
+      gr.forEach(([n, v]) => g.append('line').attr('x1', mg.l).attr('x2', w - mg.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', shadeOf(n))
+        .attr('stroke-width', 1.2).attr('stroke-dasharray', '5 4').append('title').text(`${o.refName || 'Share of population'}: ${n} ${o.fmt(v)}`));
+      const c = gr.length === 1 ? shadeOf(gr[0][0]) : MUTED;
+      g.append('text').attr('x', hole ? x(hole) : mg.l + 4).attr('text-anchor', hole ? 'middle' : 'start').attr('y', y(gr[0][1]) - 4).attr('font-size', T() - 3)
+        .attr('font-weight', 700).attr('fill', c === NAVY ? NAVY : MUTED).attr('paint-order', 'stroke').attr('stroke', PAPER).attr('stroke-width', 3)
+        .text(gr.length === 1 ? `${gr[0][0]} population ${o.fmt(gr[0][1])}` : 'Population: ' + gr.map(([n, v]) => `${n} ${o.fmt(v)}`).join(', '));
+    });
+    // a year with no figure leaves a gap in the line (2016 for caste and religion)
+    const ln = d3.line().defined(p => p[1] != null).x(d => x(d[0])).y(d => y(d[1]));
     const yrs = d3.range(x.domain()[0], x.domain()[1] + 1);
     ser.slice().reverse().forEach(([n, d], ri) => {
-      const i = ser.length - 1 - ri, mp = new Map(d);
-      s.append('path').datum(yrs.map(yr => [yr, mp.has(yr) ? mp.get(yr) : null])).attr('fill', 'none')
+      const i = ser.length - 1 - ri, mp = new Map(d), pts = yrs.map(yr => [yr, mp.has(yr) ? mp.get(yr) : null]);
+      s.append('path').datum(pts).attr('fill', 'none')
         .attr('stroke', SHADES[i] || SHADES[SHADES.length - 1]).attr('stroke-width', i === 0 ? (m ? 2.5 : 3) : 2).attr('d', ln);
+      // a year standing alone between gaps would draw nothing: give it a dot
+      pts.forEach((p, k) => { if (p[1] != null && (k === 0 || pts[k - 1][1] == null) && (k === pts.length - 1 || pts[k + 1][1] == null) && pts.length > 1)
+        s.append('circle').attr('cx', x(p[0])).attr('cy', y(p[1])).attr('r', 2.5).attr('fill', SHADES[i] || MID); });
     });
+    // o.weak {year: note}: years whose figure covers only part of the country are drawn as hollow points
+    const weak = o.weak || {};
+    ser.forEach(([n, d], i) => d.filter(p => weak[p[0]]).forEach(p => s.append('circle').attr('class', 'weak')
+      .attr('cx', x(p[0])).attr('cy', y(p[1])).attr('r', 4).attr('fill', PAPER).attr('stroke', SHADES[i] || MID).attr('stroke-width', 1.8)
+      .append('title').text(`${p[0]}: ${names[i]} ${o.fmt(p[1])}. ${weak[p[0]]}`)));
     // end labels, pushed apart so none overlap
     const gap = m ? T() * 2 + 4 : T() + 5;
     const labs = ser.map(([n, d], i) => ({ n: names[i], d: d[d.length - 1], i, y: y(d[d.length - 1][1]) })).sort((a, b) => a.y - b.y);
@@ -322,7 +383,7 @@
     for (let k = labs.length - 2; k >= 0; k--) labs[k].y = Math.min(labs[k].y, labs[k + 1].y - gap);
     labs.forEach(l => {
       const c = l.i === 0 ? INK : MUTED, lx = x(l.d[0]) + 10;
-      s.append('circle').attr('cx', x(l.d[0])).attr('cy', y(l.d[1])).attr('r', 3.5).attr('fill', SHADES[l.i] || MID);
+      if (!weak[l.d[0]]) s.append('circle').attr('cx', x(l.d[0])).attr('cy', y(l.d[1])).attr('r', 3.5).attr('fill', SHADES[l.i] || MID);
       const t = s.append('text').attr('y', l.y).attr('font-size', T()).attr('fill', c);
       if (m) {
         t.append('tspan').attr('x', lx).attr('dy', '-0.15em').attr('font-weight', 700).text(o.fmt(l.d[1]));
@@ -336,7 +397,7 @@
     const maps = ser.map(([n, d]) => new Map(d));
     yearHover(s, x, mg.t - 10, H - mg.b, yr => {
       const have = ser.map((d, i) => [i, maps[i].get(yr)]).filter(p => p[1] != null).sort((p, q) => q[1] - p[1]);
-      return have.length ? { html: rowsHtml(yr, have.map(([i, v]) => [names[i], o.fmt(v), i === 0])), dots: have.map(([i, v]) => [y(v), SHADES[i] || MID]) } : null;
+      return have.length ? { html: rowsHtml(yr, have.map(([i, v]) => [names[i], o.fmt(v), i === 0])) + [weak[yr], (o.yearNote || {})[yr]].filter(Boolean).map(t => `<div class="n">${esc(t)}</div>`).join(''), dots: have.map(([i, v]) => [y(v), SHADES[i] || MID]) } : null;
     });
   }
 
@@ -365,12 +426,14 @@
     geo.features.forEach(f => {
       const owner = o.owner(f.properties.name), v = o.value(f.properties.name);
       const picked = o.pick && owner === o.pick;
-      const fill = grey ? (picked ? NAVY : GREY) : v == null ? TINT : col(v);
+      const own = !grey && o.fill ? o.fill(f.properties.name, v) : null;
+      const fill = own || (grey ? (picked ? NAVY : GREY) : v == null ? TINT : col(v));
       const p = s.append('path').attr('d', path(f)).attr('fill', fill).attr('stroke', grey ? PAPER : '#fff').attr('stroke-width', 0.8)
         .style('cursor', owner ? 'pointer' : 'default').on('click', () => owner && o.onPick(owner))
         .on('pointerenter', function () { d3.select(this).raise().attr('stroke', INK).attr('stroke-width', 1.5); })
         .on('pointerleave', function () { d3.select(this).attr('stroke', grey ? PAPER : '#fff').attr('stroke-width', 0.8); });
-      if (!grey && v == null) p.attr('stroke', MID).attr('stroke-dasharray', '2 2');
+      if (!grey && v == null && !own) p.attr('stroke', MID).attr('stroke-dasharray', '2 2');
+      p.attr('data-owner', owner || '');
       if (picked && o.outline) lines.push(f);
       p.append('title').text(v == null ? `${f.properties.name}: no figure` : o.tip ? o.tip(f.properties.name, v) : `${f.properties.name}: ${v.toFixed(1)} undertrials per 100,000 people`);
       // very small places get a ring so they can be seen and clicked
@@ -380,6 +443,33 @@
     lines.forEach(f => s.append('path').attr('d', path(f)).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 2).style('pointer-events', 'none'));
     rings.forEach(([cx, cy]) => s.append('circle').attr('cx', cx).attr('cy', cy).attr('r', m ? 9 : 12).attr('fill', 'none')
       .attr('stroke', o.outline ? INK : NAVY).attr('stroke-width', 2.5).style('pointer-events', 'none'));
+    // hi(owner): outline one place from outside the map (a ranking row); hi(null) clears it
+    const hiG = s.append('g').style('pointer-events', 'none');
+    node.hi = owner => {
+      hiG.selectAll('*').remove();
+      if (!owner) return;
+      geo.features.filter(f => o.owner(f.properties.name) === owner).forEach(f => {
+        hiG.append('path').attr('d', path(f)).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 2.5);
+        if (path.area(f) < 120) { const [cx, cy] = path.centroid(f); hiG.append('circle').attr('cx', cx).attr('cy', cy).attr('r', m ? 9 : 12).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 2.5); }
+      });
+    };
+  }
+
+  /* Horizontal bars, largest first: rows [[name, value, note]], value labels at the bar ends, a tooltip on each bar. */
+  function hbars(el, rows, o = {}) {
+    const m = mobile(), bh = m ? 26 : 30, gap = m ? 22 : 12, lw = m ? 0 : Math.min(300, d3.max(rows, r => r[0].length) * 8 + 16);
+    const step = bh + gap + (m ? 16 : 0), H = rows.length * step + 8;
+    const { s, w } = box(el, H);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, r => r[1]) * 1.12]).range([0, w - lw - 4]);
+    rows.forEach(([n, v, note], i) => {
+      const top = i * step + (m ? 16 : 0), g = s.append('g').attr('transform', `translate(${lw},${top})`);
+      s.append('text').attr('x', m ? 0 : lw - 10).attr('y', m ? top - 5 : top + bh / 2).attr('dy', m ? 0 : '0.35em').attr('text-anchor', m ? 'start' : 'end')
+        .attr('font-size', T()).attr('fill', INK).text(n + (note ? ' *' : ''));
+      g.append('rect').attr('width', Math.max(1, x(v))).attr('height', bh).attr('fill', i === 0 ? NAVY : '#5f72b0')
+        .append('title').text(`${n}: ${o.fmt ? o.fmt(v) : v}${o.tipOf ? ' ' + o.tipOf : ''}${note ? '. ' + note : ''}`);
+      g.append('text').attr('x', x(v) + 6).attr('y', bh / 2).attr('dy', '0.35em').attr('font-size', T()).attr('font-weight', 700).attr('fill', INK)
+        .style('pointer-events', 'none').text(o.fmt ? o.fmt(v) : v);
+    });
   }
   /* The picked place on its own, for the card. */
   function shapeOf(el, names, size = [220, 150]) {
@@ -393,7 +483,99 @@
     fc.features.forEach(f => s.append('path').attr('d', path(f)).attr('fill', NAVY).attr('stroke', PAPER).attr('stroke-width', 1));
   }
 
-  window.PW = { mobile, inr, pct, ratio, line, bandArea, smallLines, rangeSlider, multiLine, indiaMap, cardLine, gapNote, shapeOf, loadIndia,
+  /* ---------- One chosen state for the whole site ----------
+     Read from the address (#state=Bihar), else from this browser's last choice (localStorage), else India.
+     setState() saves it, writes it into the address and into every link to another page, updates the header,
+     and fires a 'pw:state' event so the page can redraw. */
+  const OLD_UTS = ['Dadra and Nagar Haveli', 'Daman and Diu'];
+  const STATES = PLACES.filter(p => !OLD_UTS.includes(p)).sort((a, b) => a.localeCompare(b));
+  const KNOWN = new Set(['India'].concat(PLACES));
+  const KEY = 'pw.state';
+  // a state or UT formed from another: [the place it was part of, the year it was formed, the first year NCRB counts it alone]
+  const BORN = { Telangana: ['Andhra Pradesh', 2014, 2014], Chhattisgarh: ['Madhya Pradesh', 2000, 2001], Jharkhand: ['Bihar', 2000, 2001],
+    Uttarakhand: ['Uttar Pradesh', 2000, 2001], Ladakh: ['Jammu and Kashmir', 2019, 2020],
+    'Dadra and Nagar Haveli and Daman and Diu': [null, 2020, 2020] };
+  const bornNote = s => {
+    const b = BORN[s]; if (!b) return '';
+    return b[0] ? `Part of ${b[0]} until ${b[1]}` : `Two Union Territories, Dadra and Nagar Haveli and Daman and Diu, until ${b[1]}`;
+  };
+  const hashParams = () => new URLSearchParams(location.hash.slice(1));
+  function readState() {
+    const h = hashParams().get('state');
+    if (h && KNOWN.has(h)) return h;
+    try { const v = localStorage.getItem(KEY); if (v && KNOWN.has(v)) return v; } catch (e) { /* storage blocked */ }
+    return 'India';
+  }
+  let STATE = readState();
+  const getState = () => STATE;
+  // every link to another page of the site carries the state in its address
+  function fixLink(a) {
+    const h = a.getAttribute('href');
+    if (!h || !/^[\w-]+\.html(#|$)/.test(h) || a.hasAttribute('download') || a.hasAttribute('data-place')) return;
+    const [page, hash = ''] = h.split('#'), p = new URLSearchParams(hash);
+    p.set('state', STATE);
+    a.setAttribute('href', `${page}#${p}`);
+  }
+  function syncLinks() { document.querySelectorAll('a[href]').forEach(fixLink); }
+  // links a page script adds or changes later get the state the moment they are pressed, focused or right-clicked
+  ['pointerdown', 'focusin', 'contextmenu', 'click'].forEach(t => document.addEventListener(t, e => {
+    const a = e.target.closest && e.target.closest('a[href]'); if (a) fixLink(a);
+  }, true));
+  function writeHash() {
+    const p = hashParams(); p.set('state', STATE);
+    history.replaceState(null, '', '#' + p.toString());
+  }
+  function setState(s) {
+    if (!KNOWN.has(s) || s === STATE) return;
+    STATE = s;
+    try { localStorage.setItem(KEY, s); } catch (e) { /* storage blocked: the address still carries it */ }
+    writeHash(); syncLinks();
+    const pk = document.getElementById('pw-state'); if (pk) pk.value = STATE;
+    window.dispatchEvent(new CustomEvent('pw:state', { detail: STATE }));
+  }
+
+  /* ---------- Header: Topics menu, other tools, the state picker and search ---------- */
+  const TOPICS = [['population.html', 'Inmate Population'], ['religion.html', 'Religion'], ['caste.html', 'Caste'], ['education.html', 'Education'],
+    ['age.html', 'Age'], ['offences.html', 'IPC Offences'], ['time.html', 'Confinement Duration']];
+  // pages still to be built stay out of the menu, so it has no dead links
+  const TOOLS = [['place.html', 'Places', true], ['compare.html', 'Compare', true], ['rankings.html', 'Rankings', true], ['methods.html', 'Methods', true]];
+  const ready = f => !!(TOOLS.find(t => t[0] === f) || [])[2];
+  function header() {
+    const nav = document.querySelector('body > nav'), links = nav && nav.querySelector('.links');
+    if (!links) return;
+    const here = location.pathname.split('/').pop() || 'index.html';
+    const cur = f => (f === here ? ' aria-current="page"' : '');
+    const inTopics = TOPICS.some(([f]) => f === here);
+    links.innerHTML = `<details class="dd"${inTopics ? ' data-current' : ''}><summary>Topics</summary><div class="menu">${TOPICS.map(([f, n]) => `<a href="${f}"${cur(f)}>${n}</a>`).join('')}</div></details>`
+      + TOOLS.filter(t => t[2]).map(([f, n]) => `<a href="${f}"${cur(f)}>${n}</a>`).join('')
+      + `<a href="data.html"${cur('data.html')}>Data</a>`;
+    const bar = document.createElement('div');
+    bar.className = 'pick-bar';
+    bar.innerHTML = `<label for="pw-state">Pick a state</label><select id="pw-state">${['India'].concat(STATES).map(s => `<option>${s}</option>`).join('')}</select>
+      <input id="pw-search" type="search" list="pw-find" placeholder="Find a state or topic" aria-label="Find a state or topic" autocomplete="off">
+      <datalist id="pw-find">${STATES.map(s => `<option value="${s}">`).join('')}${TOPICS.map(([, n]) => `<option value="${n} (topic)">`).join('')}</datalist>`;
+    nav.appendChild(bar);
+    const pk = bar.querySelector('select'), q = bar.querySelector('input');
+    pk.value = KNOWN.has(STATE) && STATES.concat('India').includes(STATE) ? STATE : 'India';
+    pk.onchange = () => setState(pk.value);
+    const go = () => {
+      const v = q.value.trim().toLowerCase(); if (!v) return;
+      const st = ['India'].concat(STATES).find(s => s.toLowerCase() === v);
+      const tp = TOPICS.find(([, n]) => `${n} (topic)`.toLowerCase() === v || n.toLowerCase() === v);
+      if (st) { setState(st); q.value = ''; q.blur(); }
+      else if (tp) location.href = `${tp[0]}#state=${encodeURIComponent(STATE)}`;
+    };
+    q.addEventListener('change', go);
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    // close the Topics menu on a click elsewhere or on Escape
+    const dd = links.querySelector('details');
+    document.addEventListener('click', e => { if (dd.open && !dd.contains(e.target)) dd.open = false; });
+    dd.addEventListener('keydown', e => { if (e.key === 'Escape') { dd.open = false; dd.querySelector('summary').focus(); } });
+  }
+  header();
+  syncLinks();
+
+  window.PW = { ready, hbars, tipAt, tipOff, mobile, inr, pct, ratio, cover, andList, getState, setState, syncLinks, bornNote, BORN, STATES, line, bandArea, smallLines, rangeSlider, multiLine, indiaMap, cardLine, gapNote, shapeOf, loadIndia,
     PLACES, BINS, RAMP, COLORS: { INK, MUTED, NAVY, HAIR, TINT, GREY, MID } };
   let t;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => window.PWdraw && window.PWdraw(), 150); });
@@ -425,6 +607,27 @@ document.querySelectorAll('svg.tally').forEach(s => {
   };
   const titleOf = fig => (fig.querySelector('.ct') || {}).textContent || document.title;
 
+  /* PW.cite(title, years, url): the citation, and a BibTeX entry, for one chart, table or view.
+     years: '1998 to 2024', '2024' or '2005 and 2024'; when missing, read from the page's footer source line. */
+  const pageYears = () => { const m = ((document.querySelector('footer .end span') || {}).textContent || '').match(/(?:19|20)\d\d to (?:19|20)\d\d/); return m ? m[0] : ''; };
+  // the years a chart covers, from its CSV: years in the header row or the first column
+  P.yearsIn = rows => {
+    const ys = (rows || []).flatMap((r, i) => (i ? [r[0]] : r)).map(v => String(v).match(/^((?:19|20)\d\d)\b/)).filter(Boolean).map(m => +m[1]);
+    if (!ys.length) return '';
+    const a = Math.min(...ys), b = Math.max(...ys);
+    return a === b ? String(a) : `${a} to ${b}`;
+  };
+  P.cite = function (title, years, url) {
+    const d = new Date(), when = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const yrs = years || pageYears(), t = String(title).trim().replace(/\.$/, '');
+    const text = `PrisonWatch by ISignal. ${t}. Data: NCRB, Prison Statistics India${yrs ? ' ' + yrs : ''}. ${url}. Accessed ${when}.`;
+    const tex = s => s.replace(/([%&#_$])/g, '\\$1');
+    const key = 'prisonwatch_' + slug(t).replace(/-+/g, '_').slice(0, 40).replace(/_+$/, '') + '_' + d.getFullYear();
+    const bib = `@misc{${key},\n  author       = {{ISignal}},\n  title        = {{${tex(t)}}},\n  howpublished = {PrisonWatch by ISignal},\n  year         = {${d.getFullYear()}},\n` +
+      `  url          = {${url}},\n  note         = {Data: NCRB, Prison Statistics India${yrs ? ' ' + yrs : ''}. Accessed ${when}}\n}`;
+    return { text, bib };
+  };
+
   P.wide = function (series) {
     const ys = [...new Set(series.flatMap(([, a]) => a.map(d => d[0])))].sort((a, b) => a - b);
     const m = series.map(([, a]) => new Map(a.map(d => [d[0], d[1]])));
@@ -437,7 +640,7 @@ document.querySelectorAll('svg.tally').forEach(s => {
     s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
     s.onload = () => ok(window.htmlToImage); s.onerror = no; document.head.appendChild(s);
   }));
-  const SKIP = ['ftools', 'range', 'embedbox'];
+  const SKIP = ['ftools', 'fmenu', 'range', 'embedbox'];
 
   async function png(fig, btn) {
     const was = btn.textContent; btn.textContent = 'Preparing…'; btn.disabled = true;
@@ -497,6 +700,49 @@ document.querySelectorAll('svg.tally').forEach(s => {
     };
     box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { fill(); const f = box.querySelector('[data-f=' + b.dataset.c + ']'); f.select(); copy(b, f.value); });
     box.querySelectorAll('input,textarea').forEach(f => f.onfocus = () => f.select());
+  };
+
+  /* PW.menu(figure, { csv, link, cite }): a small "⋯" button with Table, CSV, Image, Link to this view and Cite this. */
+  P.menu = function (fig, o) {
+    const wrap = document.createElement('div');
+    wrap.className = 'fmenu';
+    wrap.innerHTML = '<button type="button" class="dots" aria-haspopup="true" aria-expanded="false" aria-label="Chart options">⋯</button>' +
+      '<div class="fm" hidden><button type="button" data-t="table">Table</button><button type="button" data-t="csv">CSV</button>' +
+      '<button type="button" data-t="png">Image</button><button type="button" data-t="link">Link to this view</button><button type="button" data-t="cite">Cite this</button></div>';
+    fig.appendChild(wrap);
+    const dots = wrap.querySelector('.dots'), fm = wrap.querySelector('.fm');
+    const show = v => { fm.hidden = !v; dots.setAttribute('aria-expanded', v); };
+    dots.onclick = e => { e.stopPropagation(); show(fm.hidden); };
+    document.addEventListener('click', e => { if (!wrap.contains(e.target)) show(false); });
+    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { show(false); dots.focus(); } });
+    // one panel under the chart, for the table, the link or the citation
+    const box = document.createElement('div');
+    box.className = 'embedbox'; box.hidden = true; fig.appendChild(box);
+    let open = null;
+    const panel = (k, html) => {
+      if (open === k && !box.hidden) { box.hidden = true; open = null; return; }
+      box.innerHTML = html; box.hidden = false; open = k;
+      box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const f = box.querySelector('[data-f=' + b.dataset.c + ']'); f.select(); copy(b, f.value); });
+      box.querySelectorAll('input,textarea').forEach(f => f.onfocus = () => f.select());
+    };
+    const escH = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const field = (lab, k, v, area) => `<label>${lab}<span>${area ? `<textarea readonly rows="${area === true ? 3 : area}" data-f="${k}">${escH(v)}</textarea>` : `<input type="text" readonly data-f="${k}" value="${escH(v)}">`}<button type="button" data-c="${k}">Copy</button></span></label>`;
+    fm.onclick = e => {
+      const t = e.target.dataset.t; if (!t) return; show(false);
+      if (t === 'csv') csv(fig, o.csv());
+      else if (t === 'png') png(fig, dots);
+      else if (t === 'table') {
+        const r = o.csv() || [];
+        panel('table', `<div class="ftable"><table><thead><tr>${(r[0] || []).map(h => `<th scope="col">${escH(h)}</th>`).join('')}</tr></thead><tbody>` +
+          r.slice(1).map(row => `<tr>${row.map((v, i) => i ? `<td>${escH(typeof v === 'number' ? num(v) : v)}</td>` : `<th scope="row">${escH(v)}</th>`).join('')}</tr>`).join('') + '</tbody></table></div>');
+      } else if (t === 'link') {
+        const url = o.link(), h = Math.max(420, Math.ceil(fig.offsetHeight + 40));
+        panel('link', field('Link to this view', 'link', url) + (o.embed === false ? '' : field('Embed code', 'code', `<iframe src="${url}" title="${titleOf(fig).replace(/"/g, '&quot;')}" width="100%" height="${h}" style="border:0" loading="lazy"></iframe>`, true)) + '<p>The link keeps the place and options you have chosen now.</p>');
+      } else if (t === 'cite') {
+        const c = P.cite(titleOf(fig), o.years ? o.years() : P.yearsIn(o.csv()), o.link().replace(/([#&])embed=[^&]*&?/, '$1').replace(/[#&]$/, ''));
+        panel('cite', field('Cite this', 'cite', c.text, true) + field('BibTeX', 'bib', c.bib, 8));
+      }
+    };
   };
 
   // this page's address with the given filters and the chart to embed

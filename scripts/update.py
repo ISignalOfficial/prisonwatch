@@ -227,6 +227,68 @@ def check_headline(latest):
                          "add NCRB's headline figures (undertrials and all prisoners) if they are published.")
 
 
+def number_col(sheet, df, c, lo=None, hi=None):
+    v = pd.to_numeric(df[c].astype(str).str.replace(",", "").str.strip(), errors="coerce")
+    bad = df.index[v.isna() | ((v < lo) if lo is not None else False) | ((v > hi) if hi is not None else False)]
+    if len(bad):
+        err(sheet, f"{c} is not a valid number in rows {rows_list(bad)}.")
+    return v
+
+
+def check_optional():
+    """Optional sheets: population.xlsx (rates), benchmarks.xlsx and census2011_groups.xlsx (population shares)."""
+    sts = pd.read_excel(ROOT / "data" / "clean" / "states.xlsx")
+    known = set(sts.state) | {"India"}
+    p = SRC / "population.xlsx"
+    if not p.exists():
+        info.append({"sheet": "population", "text": "No population.xlsx: rates per 100,000 people use Census 2011 and are shown for the latest year only."})
+    else:
+        d = pd.read_excel(p)
+        d.columns = [str(c).strip().lower() for c in d.columns]
+        miss = [c for c in ["year", "state", "population", "source"] if c not in d.columns]
+        if miss:
+            err("population", f"Missing column(s): {', '.join(miss)}. The first row must be: year, state, population, source.")
+        else:
+            d = d[d.notna().any(axis=1)]
+            number_col("population", d, "year", 1990, 2100)
+            number_col("population", d, "population", 1)
+            names = d.state.map(state)
+            u = d.index[~names.isin(known)]
+            if len(u):
+                err("population", f"Unknown state or UT name(s): {', '.join(sorted(set(d.state[u].astype(str))))[:300]} (rows {rows_list(u)}).")
+            dup = d.index[pd.DataFrame({"y": d.year, "s": names}).duplicated(keep=False)]
+            if len(dup):
+                err("population", f"The same state and year appear twice (rows {rows_list(dup)}).")
+            # every state-year with undertrials needs a population
+            cd = pd.read_excel(ROOT / "data" / "clean" / "confinement_duration.xlsx", sheet_name="data")
+            need = set(map(tuple, cd[cd.state_type.isin(["State", "UT"])][["year", "state"]].drop_duplicates().astype({"year": int}).values.tolist()))
+            have = set(zip(pd.to_numeric(d.year, errors="coerce").fillna(0).astype(int), names))
+            gap = sorted(need - have)
+            if gap:
+                warn("population", f"No population for {len(gap)} state-years, e.g. {', '.join(f'{s} {y}' for y, s in gap[:SHOW])}. "
+                                   "Those places will have no rate in those years.")
+    b = SRC / "benchmarks.xlsx"
+    if b.exists():
+        d = pd.read_excel(b)
+        miss = [c for c in ["breakdown", "group", "share_pct", "source"] if c not in d.columns]
+        if miss:
+            err("benchmarks", f"Missing column(s): {', '.join(miss)}.")
+        else:
+            number_col("benchmarks", d, "share_pct", 0, 100)
+    g = SRC / "census2011_groups.xlsx"
+    if g.exists():
+        d = pd.read_excel(g)
+        d.columns = [str(c).strip().lower() for c in d.columns]
+        miss = [c for c in ["state", "group", "share"] if c not in d.columns]
+        if miss:
+            err("census2011_groups", f"Missing column(s): {', '.join(miss)}.")
+        else:
+            number_col("census2011_groups", d, "share", 0, 100)
+            u = d.index[~d.state.map(state).isin(known)]
+            if len(u):
+                err("census2011_groups", f"Unknown state or UT name(s) in rows {rows_list(u)}.")
+
+
 def run(script):
     p = subprocess.run([sys.executable, str(ROOT / "scripts" / script)], cwd=ROOT / "scripts", capture_output=True, text=True)
     if p.returncode:
@@ -239,8 +301,22 @@ def latest_year_on_site():
     return int(re.findall(r"\[(\d{4}),", m.group(1))[-1]) if m else None
 
 
+def log_years(ok):
+    """Adds a line to data/update_log.json (shown on the Methods page) when a sheet brings a new year."""
+    import datetime
+    added = {n: r[1] for n, r in ok.items() if r[1]}
+    if not added:
+        return
+    f = ROOT / "data" / "update_log.json"
+    log = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"entries": [], "files": {}}
+    names = {"inmate_population": "Inmate Population", "confinement_duration": "Confinement Duration", "offences": "IPC Offences"}
+    text = "Added " + "; ".join(f"{names.get(n, n.replace('_', ' ').title())} {', '.join(map(str, ys))}" for n, ys in added.items()) + "."
+    log["entries"].append({"date": datetime.date.today().isoformat(), "commit": (os.environ.get("GITHUB_SHA") or "")[:7] or None, "text": text})
+    f.write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
 def build(old_last):
-    for s in ["clean_data.py", "build_home_data.py", "build_explore_data.py"]:
+    for s in ["clean_data.py", "build_home_data.py", "build_explore_data.py", "build_measures.py", "build_docs.py"]:
         if not run(s):
             return False
     for f in (ROOT / "data" / "clean").glob("*.xlsx"):
@@ -295,10 +371,12 @@ def main():
                     warn(n, f"{y}: the All India total changed by {ch:+.0f}% from {y - 1} ({fmt(t[y - 1])} to {fmt(t[y])}). "
                             "Check that the figures are for the right year.")
     check_headline(latest)
+    check_optional()
 
     old_last = latest_year_on_site()
     built = False
     if not errors and not a.check:
+        log_years(ok)
         built = build(old_last)
     report = {"ok": not errors, "built": built, "source_commit": os.environ.get("GITHUB_SHA"), "new_years": new_years, "errors": errors, "warnings": warnings, "sheets": info}
     if built:

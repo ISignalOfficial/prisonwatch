@@ -1,0 +1,47 @@
+{
+ "entries": [
+  {
+   "date": "2026-11-30",
+   "commit": "c268840",
+   "text": "First version published: Inmate Population 2005 to 2024; Confinement Duration, Caste, Religion and Education 1998 to 2024; Age 2005 to 2024; IPC Offences 1997 to 2024."
+  }
+ ],
+ "files": {
+  "inmate_population": {
+   "hash": "cec6346fd88a88c3311b46f99a4d7752",
+   "updated": "2026-12-07"
+  },
+  "confinement_duration": {
+   "hash": "cac167600b9396edace9c0fa57a9a828",
+   "updated": "2026-12-07"
+  },
+  "caste": {
+   "hash": "11c166f40934d65c6b80d8e76e04c374",
+   "updated": "2026-12-07"
+  },
+  "religion": {
+   "hash": "350bda3439cb89496e2a3f8335bd5813",
+   "updated": "2026-12-07"
+  },
+  "education": {
+   "hash": "2bbb3c1c89d2384c462f0ff9d19a9ee3",
+   "updated": "2026-12-07"
+  },
+  "age": {
+   "hash": "2c44b2e4ae7a9b1b0d2283e0ebe51345",
+   "updated": "2026-12-07"
+  },
+  "offences": {
+   "hash": "0621bdedafb3a6ae55e09269661987c9",
+   "updated": "2026-12-07"
+  },
+  "states": {
+   "hash": "24a8c0853507479fa876b40ab6e3f759",
+   "updated": "2026-12-07"
+  },
+  "measures": {
+   "hash": "767f54620255f14ea17e27aa9a58c085",
+   "updated": "2026-12-07"
+  }
+ }
+}

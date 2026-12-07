@@ -1,6 +1,7 @@
 {
  "ok": true,
- "built": false,
+ "built": true,
+ "source_commit": null,
  "new_years": [],
  "errors": [],
  "warnings": [],
@@ -32,6 +33,20 @@
   {
    "sheet": "offences",
    "text": "1997 to 2024, no new year"
+  },
+  {
+   "sheet": "population",
+   "text": "No population.xlsx: rates per 100,000 people use Census 2011 and are shown for the latest year only."
   }
- ]
+ ],
+ "headline": {
+  "year": 2024,
+  "undertrials": 371440,
+  "prev_year": 2023,
+  "prev_undertrials": 389910,
+  "change_pct": -4.7,
+  "prisoners": 511542,
+  "share_of_prisoners": 72.6,
+  "held_over_a_year_pct": 29.7
+ }
 }
