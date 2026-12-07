@@ -9,7 +9,7 @@
 <meta property="og:description" content="How PrisonWatch counts undertrials, from NCRB Prison Statistics India.">
 <meta property="og:type" content="website">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,800;1,6..72,500&family=Fira+Sans:wght@400;700;900&family=Fira+Sans+Condensed:wght@400;700&family=Courier+Prime:wght@400;700&family=Big+Shoulders+Stencil+Display:wght@900&display=swap" rel="stylesheet" crossorigin="anonymous">
-<link rel="stylesheet" href="assets/site.css?v=82">
+<link rel="stylesheet" href="assets/site.css?v=87">
 </head>
 <body>
 <nav aria-label="Main">
@@ -50,7 +50,7 @@
   </section>
 
   <section class="xsec doc" id="rates">
-    <h2>Rates and small places</h2>
+    <h2>Rates and rankings</h2>
     <ul id="rt"></ul>
   </section>
 
@@ -80,8 +80,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="assets/docs.js?v=82"></script>
-<script src="assets/site.js?v=82"></script>
+<script src="assets/docs.js?v=87"></script>
+<script src="assets/site.js?v=87"></script>
 <script>
 (function () {
   const D = window.DOCS, P = window.PW, $ = id => document.getElementById(id);
@@ -121,7 +121,8 @@
       ? `Rates per 100,000 people use each year's own population (${esc(D.rate.source)}), matched to the state's boundaries that year.`
       : `Rates per 100,000 people use the Census 2011 population, matched to each state's boundaries. India's population grew by about 15% between 2011 and 2024, so rates are shown for ${D.latest} only; counts and shares are shown for every year. Rates for every year will follow when a population file for each year is added.`,
     'Undertrials are counted where they are held, not where they live, so a rate is about the jails in a state, not its residents. Delhi (Tihar) and Chandigarh hold people from neighbouring states.',
-    `A state or UT with fewer than ${D.rules.small_min} undertrials in a year is shown everywhere but not ranked, and never named in an automatic highest or lowest heading. It is labelled "Small: not ranked". In ${D.latest}: ${esc(P.andList(D.small))}.`,
+    D.rules.small_min > 0 ? `A state or UT with fewer than ${D.rules.small_min} undertrials in a year is shown everywhere but not ranked, and never named in an automatic highest or lowest heading. It is labelled "Small: not ranked". In ${D.latest}: ${esc(P.andList(D.small))}.`
+      : 'Every state and UT is ranked, whatever its size. In places that hold only a few hundred undertrials, or fewer, a handful of people can move a share by several points, so read their shares and ranks with care.',
   ].map(t => `<li>${t}</li>`).join('');
 
   // benchmarks

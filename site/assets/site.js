@@ -581,17 +581,6 @@
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => window.PWdraw && window.PWdraw(), 150); });
 })();
 
-/* Tally marks (groups of four and a slash), drawn into any svg.tally with a little wobble. */
-document.querySelectorAll('svg.tally').forEach(s => {
-  let x = 6, h = ''; const r = a => (Math.random() - .5) * a;
-  for (let g = 0; g < 10; g++) {
-    const x0 = x;
-    for (let i = 0; i < 4; i++) { h += `<line x1="${x + r(2)}" y1="${6 + r(3)}" x2="${x + r(3)}" y2="${40 + r(3)}"/>`; x += 10; }
-    h += `<line x1="${x0 - 6 + r(2)}" y1="${34 + r(3)}" x2="${x - 2 + r(2)}" y2="${10 + r(3)}"/>`; x += 30;
-  }
-  s.innerHTML = `<g stroke="#0d0d0d" stroke-width="1.6" stroke-linecap="round">${h}</g>`;
-});
-
 /* Chart tools: download the chart as PNG, download the data shown as CSV, and a link and embed code for this chart alone.
    PW.tools(figure, { csv: () => [[head...], [row...], ...], link: () => url })
    PW.wide(series) turns [[name, [[year, value], ...]], ...] into a Year-by-name table.

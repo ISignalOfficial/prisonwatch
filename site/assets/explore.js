@@ -14,7 +14,7 @@
   const moved = (a, b) => (b > a ? 'Rose' : b < a ? 'Fell' : 'Stayed');
   const cap = s => s.replace(/(^|\s)\S/g, c => c.toUpperCase());
   // rules from scripts/rules.py, and how rates are computed (scripts/population.py)
-  const RU = Object.assign({ small_min: 500, cover_min: 95, bns_year: 2024 }, X.rules);
+  const RU = Object.assign({ small_min: 0, cover_min: 95, bns_year: 2024 }, X.rules);
   const RATE = X.rate || { by_year: false, years: [Y1], label: 'per 100,000 people (Census 2011)', source: 'Census 2011' };
   const RATE_PILL = 'Per 100,000 people' + (RATE.by_year ? '' : ` (${RATE.years[RATE.years.length - 1]})`);
   const DAY = 'NCRB counts prisoners on one day, 31 December. Many more people pass through jail as undertrials during a year.';
@@ -311,9 +311,8 @@
     }
     CY[2] = span(I);
     const y0 = I[0][0], y1 = I[I.length - 1][0], cut = I0.filter(([y]) => y > y1).map(d => d[0]);
-    const iLast = I[I.length - 1][1], sm = s => small(s, iLast);
     const rows = places.map(s => [s, I.map(([y, i]) => [y, val(kind, s, i)])]).filter(r => r[1][r[1].length - 1][1] != null)
-      .sort((p, q) => sm(p[0]) - sm(q[0]) || q[1][q[1].length - 1][1] - p[1][p[1].length - 1][1] || p[0].localeCompare(q[0]));
+      .sort((p, q) => q[1][q[1].length - 1][1] - p[1][p[1].length - 1][1] || p[0].localeCompare(q[0]));
     const both = rows.filter(r => r[1][0][1] != null), up = both.filter(r => r[1][r[1].length - 1][1] > r[1][0][1]).length;
     $('t2').textContent = y0 < y1 && both.length
       ? `${catPhrase(C.cat)} ${kind === 'count' ? 'Rose' : 'Rose As A Share'} In ${up} Of ${both.length} States And Union Territories Between ${y0} And ${y1}`
@@ -326,7 +325,7 @@
       ? `% of ${whole()}, ${y0} to ${y1}. Every chart has the same scale. Dashed line is India. Sorted by ${y1}`
       : `Number of ${whole()}, ${y0} to ${y1}. Each chart has its own scale, so read the shape, not the height. Sorted by ${y1}`;
     $('k2').innerHTML = share ? '<span><i style="height:3px;background:#101a44"></i>State</span><span><i style="height:0;border-top:2px dashed #968e89"></i>India</span>' : '';
-    P.smallLines('#c2', rows, { pick: st.p2, onPick: pick2, label: n => label(n) + (sm(n) ? ' (Small: not ranked)' : ''), fmt: kind === 'count' ? inr : v => v.toFixed(0) + '%',
+    P.smallLines('#c2', rows, { pick: st.p2, onPick: pick2, label, fmt: kind === 'count' ? inr : v => v.toFixed(0) + '%',
       shared: share, mark: lawIn(y0, y1) ? [BY] : null, yearNote: lawNote(y0, y1, C.cat), ref: share ? I.map(([y, i]) => [y, val(kind, 'India', i)]) : null });
   }
 
@@ -363,7 +362,7 @@
     $('d3').textContent = kind === 'rate' ? `${catPhrase(C.cat)} for every 100,000 people` : `${catPhrase(C.cat)} as a share of ${whole()}`;
     $('k3').innerHTML = sc.key; $('k4').innerHTML = sc.key;
     const all = places.map(s => [s, val(kind, s, i)]).filter(p => p[1] != null).sort((p, q) => q[1] - p[1]);
-    const rk = all.filter(p => !small(p[0], i)), sm3 = all.filter(p => small(p[0], i)).map(p => p[0]);
+    const rk = all.filter(p => !small(p[0], i));
     const india = val(kind, 'India', i);
     CSV[3] = [['State or Union Territory', `${catPhrase(C.cat)}, ${MEAS[kind]}, ${st.y}`], ['India', india]].concat(all);
     CSV[4] = [['State or Union Territory', `${catPhrase(C.cat)}, ${MEAS[kind]}, ${st.a}`, `${st.b}`]]
@@ -373,10 +372,10 @@
       : `No Figures For ${st.y}`;
     $('s3').textContent = (kind === 'rate' ? `${catPhrase(C.cat)} ${RATE.label}` : `% of ${whole()}`) + `, ${st.y}`;
     const cross = lawCross(Math.min(st.a, st.b), Math.max(st.a, st.b), C.cat), law1 = BY && st.y === BY && flagged(C.cat);
-    const tipFor = (g, j, cmp) => (n, v) => { const o = g.owner(n); return `${n}: ${fmt(v)}${unit}` + (o && small(o, j) ? '. Small: not ranked' : '') + ((cmp ? cross : law1) ? '. ' + BNS : ''); };
+    const tipFor = (g, j, cmp) => (n, v) => { const o = g.owner(n); return `${n}: ${fmt(v)}${unit}` + ((cmp ? cross : law1) ? '. ' + BNS : ''); };
     const G = geo(kind, st.y);
     P.indiaMap('#c3', { pick: st.p3, outline: true, owner: G.owner, value: G.value, onPick: pick3, color: sc.color, tip: tipFor(G, i) });
-    $('n3').textContent = [gLimited(C.g) ? gNote(C.g) : '', skipped.length ? `No figures for ${P.andList(skipped.map(String))}, so ${skipped.length > 1 ? 'those years are' : 'that year is'} not in the menu.` : '', kind === 'rate' ? HELD : '', sm3.length ? `Small: not ranked. ${P.andList(sm3)} held fewer than ${inr(RU.small_min)} undertrials in ${st.y}; shown on the map but not ranked.` : '', BY && kind && C.cat && flagged(C.cat) ? BNS : ''].filter(Boolean).join(' ');
+    $('n3').textContent = [gLimited(C.g) ? gNote(C.g) : '', skipped.length ? `No figures for ${P.andList(skipped.map(String))}, so ${skipped.length > 1 ? 'those years are' : 'that year is'} not in the menu.` : '', kind === 'rate' ? HELD : '', BY && kind && C.cat && flagged(C.cat) ? BNS : ''].filter(Boolean).join(' ');
 
     // compare two years
     if (oneYear) {

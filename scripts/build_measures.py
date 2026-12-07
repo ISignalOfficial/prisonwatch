@@ -207,7 +207,7 @@ def why(m, y, p):
     return f"not reported in {y}"
 
 
-head = ["place", "place_type", "small_not_ranked"]
+head = ["place", "place_type"] + (["small_not_ranked"] if SMALL_MIN > 0 else [])
 for m in M:
     unit = UNIT[m["unit"]] if m["id"] != "ut_rate" else f"per 100,000 people, population: {POP['source']}"
     head += [f"{m['label']}, {m['year']} ({unit})"] + ([] if m["id"] == "topcharge" else [f"{m['label']}: rank among states"])
@@ -216,7 +216,7 @@ for m in M:
 head += ["notes"]
 rows = []
 for p in ORDER:
-    r = [p.replace(" & ", " and "), {"india": "India", "total": "Total"}.get(KIND[p], "State/UT"), "yes" if small(LATEST, p) else ""]
+    r = [p.replace(" & ", " and "), {"india": "India", "total": "Total"}.get(KIND[p], "State/UT"), ] + (["yes" if small(LATEST, p) else ""] if SMALL_MIN > 0 else [])
     blank = []
     for m in M:
         y = m["year"]

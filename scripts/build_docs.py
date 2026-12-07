@@ -124,7 +124,7 @@ mrows = sum(1 for _ in open(ROOT / "site" / "data" / mfile, encoding="utf-8-sig"
 files.append(dict(file=mfile, title=f"All measures by state, {latest}", years=[int(latest), int(latest)], rows=mrows,
                   desc="One row per place: every measure on the Places page for the latest year, with its rank among states and the reason for any blank.",
                   columns=next(csv.reader(open(ROOT / "site" / "data" / mfile, encoding="utf-8-sig"))), updated=log["files"].get("measures", {}).get("updated", TODAY),
-                  coverage=False, notes=[f"Ranks are among states and UTs with at least {RULES['small_min']} undertrials; smaller places are marked small_not_ranked.",
+                  coverage=False, notes=[(f"Ranks are among states and UTs with at least {RULES['small_min']} undertrials; smaller places are marked small_not_ranked." if RULES["small_min"] > 0 else "Ranks are among all states and UTs, whatever their size."),
                                           "Breakdown shares count only undertrials whose detail was reported; the notes column says when a state gave none."]))
 mh = hashlib.md5((ROOT / "site" / "data" / mfile).read_bytes()).hexdigest()
 if log["files"].get("measures", {}).get("hash") != mh:

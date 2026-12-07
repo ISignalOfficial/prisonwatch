@@ -110,7 +110,7 @@ def build(page, file, cat, gcol, order):
             gg = {k: v for k, v in g.items() if k in BENCH["india"][bd]}
             if gg:
                 bench["places"][st_] = gg
-    # all undertrials in each place and year: a place with fewer than 500 is shown but not ranked
+    # all undertrials in each place and year: a place with fewer than rules.SMALL_MIN is shown but not ranked (0 = rank all)
     ut = {s: [None if pd.isna(UT.get((s, y))) else int(UT.get((s, y))) for y in years] for s in states}
     cov = COVER.get(COVER_OF.get(page), {})
     data = dict(years=years, states=states, cats=order, genders=genders, d=d, pop=pop,

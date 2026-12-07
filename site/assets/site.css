@@ -66,8 +66,6 @@ nav .pick-bar select:focus-visible, nav .pick-bar input:focus-visible, nav .dd s
 .byline { margin-top: 14px !important; font-size: 14px; }
 .stamp { display: inline-block; margin-bottom: 16px; padding: 2px 14px; border: 3px double var(--stamp-red); color: var(--stamp-red); font: 900 18px 'Big Shoulders Stencil Display'; text-transform: uppercase; letter-spacing: .14em; transform: rotate(-4deg); }
 
-/* tally marks, like days counted on a cell wall (drawn by site.js) */
-.tally { display: block; width: calc(100% - 40px); max-width: 720px; height: 46px; margin: 34px auto 0; }
 
 /* four numbers: a boxed row of stencilled figures */
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 980px; margin-top: 22px; padding: 0 20px; border: 2px solid var(--ink); text-align: center; }
@@ -221,7 +219,7 @@ details.more .yrs .range { margin-top: 0; }
 .emb-credit a:hover { text-decoration: underline; }
 
 /* embed mode: one chart alone in an iframe */
-body.embed > nav, body.embed > footer, body.embed > header, body.embed main > header, body.embed .tally,
+body.embed > nav, body.embed > footer, body.embed > header, body.embed main > header,
 body.embed section:not(.emb-on), body.embed figure:not(.emb-on), body.embed section.emb-on > :not(figure),
 body.embed .ftools, body.embed .embedbox, body.embed #x > div { display: none !important; }
 body.embed main > section + section::before { display: none; }
@@ -296,20 +294,28 @@ footer .end img { display: block; height: 24px; }
 }
 .nofig { padding: 70px 12px; text-align: center; font-style: italic; }
 
-/* ---------- Homepage: the first screen (headline and numbers, map, ranking) ---------- */
-.home main > section.first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .8fr); gap: 32px; max-width: 1240px; margin: 0 auto; padding: 28px 20px 0; align-items: start; }
+/* ---------- Homepage: the first screen (the count and headline, the map, the ranking) ---------- */
+.home main > section.first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "lead map" "rank map"; gap: 28px 48px; max-width: 1140px; margin: 0 auto; padding: 28px 20px 0; align-items: start; }
+.home main > section.first .lead { grid-area: lead; }
+.home main > section.first figure.fs { grid-area: map; }
+.home main > section.first .rank { grid-area: rank; }
 .lead { text-align: center; }
-.lead .stamp { margin-bottom: 10px; font-size: 15px; }
-.lead h1 { margin: 0 0 12px; font: 800 34px/1.05 'Newsreader', serif; letter-spacing: -.02em; text-wrap: balance; }
+.lead .stamp { margin-bottom: 18px; font-size: 15px; }
+.lead h1 { margin: 0 0 12px; font: 800 30px/1.08 'Newsreader', serif; letter-spacing: -.02em; text-wrap: balance; }
 .lead p { margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
 .lead .byline { margin: 12px 0 0 !important; font-size: 13px; color: var(--faint); }
-.nums { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--ink); }
-.nums > div { padding: 12px 6px 10px; }
-.nums > div + div { border-left: 2px solid var(--ink); }
-.nums b { display: block; font: 900 32px/1 'Big Shoulders Stencil Display'; letter-spacing: .01em; white-space: nowrap; }
-.nums b i { font-style: normal; font-size: .6em; }
-.nums span { display: block; margin-top: 5px; font-size: 13px; font-weight: 700; line-height: 1.3; }
-.nums small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.3; color: var(--muted); }
+/* the undertrial count leads; the other two numbers follow as short lines */
+.nums { margin: 0 0 18px; }
+.nums b { font-family: 'Newsreader', serif; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.nums b i { font-style: normal; }
+.nums > div:first-child b { display: block; font-size: 76px; line-height: .95; word-spacing: -.1em; }
+.nums > div:first-child b i { font-size: .34em; letter-spacing: 0; }
+.nums > div:first-child span { display: block; margin-top: 6px; font-size: 17px; font-weight: 700; }
+.nums > div:first-child small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.nums > div + div { display: inline-block; margin: 14px 10px 0; }
+.nums > div + div b { font-size: 22px; }
+.nums > div + div span { margin-left: 5px; font-size: 14px; font-weight: 700; }
+.nums > div + div small { display: none; }
 figure.fs { margin: 0; padding: 0; border: 0; counter-increment: none; }
 figure.fs::before { display: none; }
 figure.fs .ct { font-size: 17px; }
@@ -334,8 +340,7 @@ figure.fs .key i { width: 11px; height: 11px; }
 .more-btn:hover { background: var(--ink); color: var(--paper); }
 .sm-h { margin: 16px 0 4px; font: 700 12px 'Fira Sans Condensed'; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .rank .explore { margin-top: 14px; font-size: 15px; }
-.home .tally { margin-top: 48px; }
-.home main > section.first + .tally + section { margin-top: 40px; }
+.home main > section.first + section { margin-top: 64px; }
 .more .explore + .explore { margin-left: 22px; }
 .home .cf + figure.wide { margin-top: 30px; }
 
@@ -375,17 +380,16 @@ details.about ul.dl li { margin-bottom: 6px; }
 .home footer { margin-top: 60px; padding-top: 0; border-top: 0; }
 
 @media (max-width: 1000px) {
-  .home main > section.first { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .home main > section.first .lead { grid-column: 1 / -1; max-width: 640px; margin: 0 auto; }
+  .home main > section.first { gap: 28px 32px; }
 }
 @media (max-width: 720px) {
-  .home main > section.first { grid-template-columns: 1fr; gap: 28px; padding-top: 18px; }
+  .home main > section.first { grid-template-columns: 1fr; grid-template-areas: "lead" "map" "rank"; gap: 28px; padding-top: 18px; }
   details.about .cols { grid-template-columns: 1fr; gap: 20px; }
 }
 @media (max-width: 480px) {
-  .lead h1 { font-size: 30px; }
-  .nums b { font-size: 28px; }
-  .nums span { font-size: 12px; }
+  .lead h1 { font-size: 27px; }
+  .nums > div:first-child b { font-size: 60px; }
+  .nums > div + div { margin: 10px 6px 0; }
   .switch .cm button { padding: 5px 7px; font-size: 12px; }
   .more .explore + .explore { margin-left: 0; display: block; margin-top: 10px; }
 }
