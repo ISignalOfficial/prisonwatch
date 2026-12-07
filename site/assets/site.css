@@ -295,10 +295,13 @@ footer .end img { display: block; height: 24px; }
 .nofig { padding: 70px 12px; text-align: center; font-style: italic; }
 
 /* ---------- Homepage: the first screen (the count and headline, the map, the ranking) ---------- */
-.home main > section.first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "lead map" "rank map"; gap: 28px 48px; max-width: 1140px; margin: 0 auto; padding: 28px 20px 0; align-items: start; }
+.home main > section.first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "lead map" "rank map"; grid-template-rows: auto 1fr; gap: 28px 48px; max-width: 1140px; margin: 0 auto; padding: 28px 20px 0; align-items: start; }
 .home main > section.first .lead { grid-area: lead; }
-.home main > section.first figure.fs { grid-area: map; }
-.home main > section.first .rank { grid-area: rank; }
+.home main > section.first figure.fs { grid-area: map; align-self: stretch; display: flex; flex-direction: column; }
+.home main > section.first #c-where { margin-top: auto; }  /* map and key sit at the bottom, level with the end of the ranking */
+.home main > section.first.all figure.fs { align-self: start; }
+.home main > section.first.all #c-where { margin-top: 0; }
+.home main > section.first .rank { grid-area: rank; align-self: end; }  /* ranking ends level with the map */
 .lead { text-align: center; }
 .lead .stamp { margin-bottom: 18px; font-size: 15px; }
 .lead h1 { margin: 0 0 12px; font: 800 30px/1.08 'Newsreader', serif; letter-spacing: -.02em; text-wrap: balance; }
@@ -339,7 +342,9 @@ figure.fs .key i { width: 11px; height: 11px; }
 .more-btn { margin: 10px 0 0; padding: 5px 12px; border: 1px solid var(--ink); background: transparent; font: 700 12px 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
 .more-btn:hover { background: var(--ink); color: var(--paper); }
 .sm-h { margin: 16px 0 4px; font: 700 12px 'Fira Sans Condensed'; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.rank .explore { margin-top: 14px; font-size: 15px; }
+.rank .rfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 10px; }
+.rank .rfoot .more-btn { margin: 0; }
+.rank .explore { margin-top: 0; font-size: 15px; }
 .home main > section.first + section { margin-top: 64px; }
 .more .explore + .explore { margin-left: 22px; }
 .home .cf + figure.wide { margin-top: 30px; }
@@ -383,7 +388,7 @@ details.about ul.dl li { margin-bottom: 6px; }
   .home main > section.first { gap: 28px 32px; }
 }
 @media (max-width: 720px) {
-  .home main > section.first { grid-template-columns: 1fr; grid-template-areas: "lead" "map" "rank"; gap: 28px; padding-top: 18px; }
+  .home main > section.first { grid-template-columns: 1fr; grid-template-areas: "lead" "map" "rank"; grid-template-rows: none; gap: 28px; padding-top: 18px; }
   details.about .cols { grid-template-columns: 1fr; gap: 20px; }
 }
 @media (max-width: 480px) {
