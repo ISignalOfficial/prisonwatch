@@ -24,7 +24,6 @@
       <span class="stamp">Awaiting trial</span>
       <div class="nums" id="kpis"></div>
       <h1 id="h-t"></h1>
-      <p id="h-p"></p>
       <p class="byline">Data: NCRB, Prison Statistics India 1998 to 2024</p>
     </div>
     <figure class="fs" id="f-where">
@@ -184,7 +183,6 @@
     const w = share(s[1]);
     $('h-t').textContent = w ? `${w} people in ${poss(nm)} prisons have not been convicted`
       : `None of the people in ${poss(nm)} prisons had been convicted`;
-    $('h-p').textContent = `Undertrials are people held in judicial custody while a court has yet to decide their case. NCRB counts them on one day, 31 December, so many more pass through jail during a year.`;
     const n0 = firstOf(col(T, 1)), o1 = col(Hd, 1), o3 = col(Hd, 2);
     const K = [
       [numH(n[1]), `undertrials in ${n[0]}`, `${dir(n0[1], n[1])} ${num(n0[1])} in ${n0[0]}` + (kidsIn(nm, n0[0]).length ? ` (with ${P.andList(kidsIn(nm, n0[0]))})` : '')],
