@@ -9,7 +9,7 @@
 <meta property="og:description" content="Undertrials in India: NCRB Prison Statistics 1998 to 2024.">
 <meta property="og:type" content="website">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,800;1,6..72,500&family=Fira+Sans:wght@400;700;900&family=Fira+Sans+Condensed:wght@400;700&family=Courier+Prime:wght@400;700&family=Big+Shoulders+Stencil+Display:wght@900&display=swap" rel="stylesheet" crossorigin="anonymous">
-<link rel="stylesheet" href="assets/site.css?v=91">
+<link rel="stylesheet" href="assets/site.css?v=92">
 </head>
 <body class="home">
 <nav aria-label="Main">
@@ -105,7 +105,7 @@
             <li id="m-2">Undertrials are counted where they are held, not where they live. Delhi (Tihar) and Chandigarh hold people from neighbouring states.</li>
             <li id="m-3"></li>
             <li id="m-4"></li>
-            <li id="m-5">Caste, religion, education and age count only the states that reported them. Where those states hold less than 95% of undertrials, the year is drawn as a hollow point, and a change between two years counts only the states that reported in both.</li>
+            <li id="m-5">Caste, religion, education and age count only the states that reported them. Where those states hold less than 95% of undertrials, the note under the chart names the year, and a change between two years counts only the states that reported in both.</li>
           </ul>
           <p><a class="explore" id="m-link" href="methods.html" hidden>Methods</a></p>
         </div>
@@ -134,8 +134,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="assets/data.js?v=91"></script>
-<script src="assets/site.js?v=91"></script>
+<script src="assets/data.js?v=92"></script>
+<script src="assets/site.js?v=92"></script>
 <script>
 (function () {
   const H = window.HOME, P = window.PW, C = P.COLORS, $ = id => document.getElementById(id);
@@ -193,22 +193,21 @@
     $('kpis').innerHTML = K.map(([v, l, c]) => `<div><b>${v}</b><span>${l}</span><small>${c}</small></div>`).join('');
     drawSpark(nm, col(T, 1));
   }
-  // the small line under the headline: undertrials on 31 December each year; a missing year leaves a gap
+  // the small line under the headline: undertrials on 31 December each year, one unbroken line
   function drawSpark(nm, D) {
     const pts = ok(D), box = $('sp-c');
     box.innerHTML = '';
     $('spark').hidden = pts.length < 2;
     if (pts.length < 2) return;
-    const f = pts[0], l = pts[pts.length - 1], span = D.filter(d => d[0] >= f[0] && d[0] <= l[0]);
+    const f = pts[0], l = pts[pts.length - 1];
     const W = box.clientWidth || 320, H = 52, m = 4;
     const x = d3.scaleLinear().domain([f[0], l[0]]).range([m, W - m]);
     const y = d3.scaleLinear().domain([0, d3.max(pts, d => d[1])]).range([H - 1, m]);
     const s = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
       .attr('aria-label', `Undertrials in ${nm}, ${f[0]} to ${l[0]}: ${num(f[1])} in ${f[0]}, ${num(l[1])} in ${l[0]}`);
     s.append('line').attr('x1', 0).attr('x2', W).attr('y1', H - 1).attr('y2', H - 1).attr('stroke', 'var(--line)');
-    s.append('path').datum(span).attr('fill', 'none').attr('stroke', 'var(--navy)').attr('stroke-width', 2).attr('stroke-linejoin', 'round')
-      .attr('d', d3.line().defined(d => d[1] != null).x(d => x(d[0])).y(d => y(d[1])));
-    [f, l].forEach(d => s.append('circle').attr('cx', x(d[0])).attr('cy', y(d[1])).attr('r', 3).attr('fill', 'var(--navy)'));
+    s.append('path').datum(pts).attr('fill', 'none').attr('stroke', 'var(--navy)').attr('stroke-width', 2).attr('stroke-linejoin', 'round')
+      .attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])));
     $('sp-t').textContent = `Undertrials on 31 December, ${f[0]} to ${l[0]}`;
     $('sp-a').textContent = `${f[0]}: ${num(f[1])}` + (kidsIn(nm, f[0]).length ? ` (with ${P.andList(kidsIn(nm, f[0]))})` : '');
     $('sp-b').textContent = `${l[0]}: ${num(l[1])}`;

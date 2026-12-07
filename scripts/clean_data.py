@@ -248,7 +248,7 @@ for name, col, out in [("education", "Education Profile", "education"), ("religi
     df = flag_mismatch(df, ["year", "state"], out, name)
     df = add_share(df, ["year", "state"], out)
     RULE = ("Coverage: undertrials held in the states that reported {0}, as a share of all undertrials in India. "
-            "Where coverage is below 95%, the site draws that year as a hollow point, and any change between two years "
+            "Where coverage is below 95%, the note under the chart on the site names that year, and any change between two years "
             "is counted only over the states that reported {0} in both years.")
     extra = {"religion": ["Religion and caste were not published by NCRB for 2016 (rows kept, count blank).",
                           "Maharashtra gave no religion breakdown from 2018 to 2024.", RULE.format("religion")],
@@ -465,7 +465,7 @@ for key, (file, _, _) in BREAKDOWNS.items():
     d["count"] = d["count"].astype("Int64")
     extra = [f"coverage_pct = undertrials held in the states that reported this breakdown in the year, as a % of all undertrials in India "
              f"(the same for every row of a year). missing_states = states and UTs with undertrials that gave no breakdown that year. "
-             f"On the site a year below {COVER_MIN}% is drawn as a hollow point, and a change between two years is counted only over "
+             f"On the site a year below {COVER_MIN}% is named in the note under the chart, and a change between two years is counted only over "
              f"the states that reported in both years. Blank = nothing published for that year."]
     with pd.ExcelWriter(f) as w:
         d.to_excel(w, sheet_name="data", index=False)

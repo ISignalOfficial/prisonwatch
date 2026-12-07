@@ -107,18 +107,15 @@
       .call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', C.HAIR)).selectAll('text').attr('font-size', T).attr('fill', C.MUTED);
     if (o.yTitle) s.append('text').attr('x', 0).attr('y', 11).attr('font-size', T - 1).attr('font-weight', 700).attr('fill', C.INK).text(o.yTitle);
     const yrs = d3.range(x.domain()[0], x.domain()[1] + 1);
-    const ln = d3.line().defined(p => p[1] != null).x(d => x(d[0])).y(d => y(d[1]));
+    const ln = d3.line().x(d => x(d[0])).y(d => y(d[1]));  // unbroken: missing years are joined across
     ser.slice().reverse().forEach(([n, d, c, dash]) => {
-      const mp = new Map(d), pts = yrs.map(yr => [yr, mp.has(yr) ? mp.get(yr) : null]);
+      const pts = d.filter(p => p[1] != null && p[0] >= yrs[0] && p[0] <= yrs[yrs.length - 1]);
       s.append('path').datum(pts).attr('fill', 'none').attr('stroke', c).attr('stroke-width', dash ? 2 : 2.5).attr('stroke-dasharray', dash ? '5 3' : null).attr('d', ln);
-      pts.forEach((p, k) => { if (p[1] != null && (k === 0 || pts[k - 1][1] == null) && (k === pts.length - 1 || pts[k + 1][1] == null))
-        s.append('circle').attr('cx', x(p[0])).attr('cy', y(p[1])).attr('r', 2.5).attr('fill', c); });
     });
     if (!o.noLabels) {
       const labs = ser.map(([n, d, c]) => ({ n, c, d: d[d.length - 1], y: y(d[d.length - 1][1]) })).sort((a, b) => a.y - b.y);
       for (let k = 1; k < labs.length; k++) labs[k].y = Math.max(labs[k].y, labs[k - 1].y + T + 3);
       labs.forEach(l => {
-        s.append('circle').attr('cx', x(l.d[0])).attr('cy', y(l.d[1])).attr('r', 3.5).attr('fill', l.c);
         const t = s.append('text').attr('x', x(l.d[0]) + 8).attr('y', l.y).attr('dy', '0.35em').attr('font-size', T).attr('fill', l.c === INDIA ? C.MUTED : C.INK);
         t.append('tspan').attr('font-weight', 700).text(o.fmt(l.d[1]) + ' '); t.append('tspan').text(l.n);
       });

@@ -95,12 +95,12 @@
     if (o.yTitle) s.append('text').attr('x', 0).attr('y', 14).attr('font-size', T() - 2).attr('font-weight', 700).attr('fill', INK).text(o.yTitle);
     const byYr = new Map(full.filter(d => d[0] >= x.domain()[0] && d[0] <= x.domain()[1]).map(d => [d[0], d[1]]));
     const pts = d3.range(x.domain()[0], x.domain()[1] + 1).map(yr => [yr, byYr.has(yr) ? byYr.get(yr) : null]);
-    s.append('path').datum(pts).attr('fill', 'none').attr('stroke', NAVY).attr('stroke-width', m ? 2 : 2.5)
-      .attr('d', d3.line().defined(d => d[1] != null).x(d => x(d[0])).y(d => y(d[1])));
+    // one unbroken line: a missing year is joined across and named in the note under the chart
+    s.append('path').datum(pts.filter(d => d[1] != null)).attr('fill', 'none').attr('stroke', NAVY).attr('stroke-width', m ? 2 : 2.5)
+      .attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])));
     const pk = data.reduce((a, b) => (b[1] > a[1] ? b : a)), first = data[0], last = data[data.length - 1];
     [[first, 'start', -12, 0], [pk, 'middle', -12, 0], [last, 'start', 0, 10]].forEach(([d, anchor, dy, dx], i) => {
       if (i === 1 && (pk === first || pk === last)) return;
-      s.append('circle').attr('cx', x(d[0])).attr('cy', y(d[1])).attr('r', m ? 3.5 : 4.5).attr('fill', NAVY);
       s.append('text').attr('x', x(d[0]) + dx - (i === 0 ? 4 : 0)).attr('y', y(d[1]) + dy).attr('dy', i === 2 ? '0.35em' : 0)
         .attr('text-anchor', anchor).attr('font-size', T()).attr('font-weight', 700).attr('fill', INK)
         .text((i === 1 ? d[0] + ': ' : '') + o.fmt(d[1]));
@@ -177,7 +177,7 @@
     low.sort((a, b) => a - b);
     const runs = []; low.forEach(y => { const r = runs[runs.length - 1]; if (r && r[1] === y - 1) r[1] = y; else runs.push([y, y]); });
     const yrs = runs.map(([a, b]) => (a === b ? a : b === a + 1 ? `${a}, ${b}` : `${a} to ${b}`));
-    return { weak, line: low.length ? `Hollow points (${andList(yrs)}) cover less than ${min}% of undertrials, because some states gave no breakdown.` : '' };
+    return { weak, line: low.length ? `Figures for ${andList(yrs)} cover less than ${min}% of undertrials, because some states gave no breakdown.` : '' };
   }
 
   /* The map card's line: every year for one place, the picked year marked. data [[year, n]], o.year, o.fmt */
@@ -193,8 +193,7 @@
     const y = d3.scaleLinear().domain([0, d3.max(data, d => d[1]) * 1.05]).range([H - mg.b, mg.t]);
     s.append('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', INK).attr('stroke-width', 1);
     const pk = data.reduce((a, b) => (b[1] > a[1] ? b : a)), f = data[0], l = data[data.length - 1];
-    const sel = data.find(d => d[0] === o.year);
-    s.append('path').datum(data).attr('fill', 'none').attr('stroke', NAVY).attr('stroke-width', 1.75).attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])));
+    s.append('path').datum(data.filter(d => d[1] != null)).attr('fill', 'none').attr('stroke', NAVY).attr('stroke-width', 1.75).attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])));
     // value labels: first, peak (when it is not an end) and last; the picked year gets a navy dot
     const lab = [[f, 'start', -9], [l, 'end', -9]];
     if (pk !== f && pk !== l) {
@@ -205,8 +204,6 @@
     lab.forEach(([d, a, dy]) => s.append('text').attr('x', x(d[0]) + (a === 'end' && d === pk ? 4 : 0)).attr('y', y(d[1]) + dy).attr('text-anchor', a)
       .attr('font-size', 13).attr('font-weight', 700).attr('fill', INK).text((d === pk && d !== l ? d[0] + ': ' : '') + F(d[1])));
     [f, l].forEach((d, i) => s.append('text').attr('x', x(d[0])).attr('y', H - 4).attr('text-anchor', i ? 'end' : 'start').attr('font-size', 13).attr('fill', MUTED).text(d[0]));
-    [f, l].concat(pk === f || pk === l ? [] : [pk]).forEach(d => s.append('circle').attr('cx', x(d[0])).attr('cy', y(d[1])).attr('r', 2.5).attr('fill', NAVY));
-    if (sel) s.append('circle').attr('cx', x(sel[0])).attr('cy', y(sel[1])).attr('r', 4.5).attr('fill', NAVY).attr('stroke', PAPER).attr('stroke-width', 1.5);
     const mp = new Map(data);
     yearHover(s, x, mg.t - 10, H - mg.b, yr => mp.has(yr) ? { html: rowsHtml(yr, [[o.name || 'Undertrials', F(mp.get(yr))]]), dots: [[y(mp.get(yr)), NAVY]] } : null);
   }
@@ -237,11 +234,10 @@
       const top = o.shared ? sharedMax : d3.max(pts.concat(o.ref || []).filter(d => d[1] != null), d => d[1]) || 1;
       const y = d3.scaleLinear().domain([0, top]).range([H - mg.b, mg.t]);
       s.append('line').attr('x1', mg.l).attr('x2', pw - mg.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', HAIR);
-      const ln = d3.line().defined(p => p[1] != null).x(d => x(d[0])).y(d => y(d[1]));
+      const ln = dd => d3.line().x(d => x(d[0])).y(d => y(d[1]))(dd.filter(p => p[1] != null));
       markYear(s, x, mg.t, H - mg.b, o.mark, true);
       if (o.ref) s.append('path').datum(o.ref).attr('fill', 'none').attr('stroke', MID).attr('stroke-width', 1.5).attr('stroke-dasharray', '3 3').attr('d', ln);
       s.append('path').datum(data).attr('fill', 'none').attr('stroke', o.color || NAVY).attr('stroke-width', m ? 2 : 2.5).attr('d', ln);
-      s.append('circle').attr('cx', x(last[0])).attr('cy', y(last[1])).attr('r', 3.5).attr('fill', o.color || NAVY);
       s.append('text').attr('x', mg.l).attr('y', H - 4).attr('font-size', m ? 12 : 13).attr('fill', MUTED).text(yrs[0]);
       s.append('text').attr('x', pw - mg.r).attr('y', H - 4).attr('text-anchor', 'end').attr('font-size', m ? 12 : 13).attr('fill', MUTED).text(yrs[1]);
       const dm = new Map(data), rm = new Map(o.ref || []);
@@ -358,22 +354,15 @@
         .attr('font-weight', 700).attr('fill', c === NAVY ? NAVY : MUTED).attr('paint-order', 'stroke').attr('stroke', PAPER).attr('stroke-width', 3)
         .text(gr.length === 1 ? `${gr[0][0]} population ${o.fmt(gr[0][1])}` : 'Population: ' + gr.map(([n, v]) => `${n} ${o.fmt(v)}`).join(', '));
     });
-    // a year with no figure leaves a gap in the line (2016 for caste and religion)
-    const ln = d3.line().defined(p => p[1] != null).x(d => x(d[0])).y(d => y(d[1]));
+    // lines run unbroken: a year with no figure (2016 for caste and religion) is joined across and named in the note
     const yrs = d3.range(x.domain()[0], x.domain()[1] + 1);
     ser.slice().reverse().forEach(([n, d], ri) => {
-      const i = ser.length - 1 - ri, mp = new Map(d), pts = yrs.map(yr => [yr, mp.has(yr) ? mp.get(yr) : null]);
+      const i = ser.length - 1 - ri, pts = d.filter(p => p[1] != null && p[0] >= yrs[0] && p[0] <= yrs[yrs.length - 1]);
       s.append('path').datum(pts).attr('fill', 'none')
-        .attr('stroke', SHADES[i] || SHADES[SHADES.length - 1]).attr('stroke-width', i === 0 ? (m ? 2.5 : 3) : 2).attr('d', ln);
-      // a year standing alone between gaps would draw nothing: give it a dot
-      pts.forEach((p, k) => { if (p[1] != null && (k === 0 || pts[k - 1][1] == null) && (k === pts.length - 1 || pts[k + 1][1] == null) && pts.length > 1)
-        s.append('circle').attr('cx', x(p[0])).attr('cy', y(p[1])).attr('r', 2.5).attr('fill', SHADES[i] || MID); });
+        .attr('stroke', SHADES[i] || SHADES[SHADES.length - 1]).attr('stroke-width', i === 0 ? (m ? 2.5 : 3) : 2).attr('d', d3.line().x(p => x(p[0])).y(p => y(p[1])));
     });
-    // o.weak {year: note}: years whose figure covers only part of the country are drawn as hollow points
+    // o.weak {year: note}: years whose figure covers only part of the country; named in the note and the hover box
     const weak = o.weak || {};
-    ser.forEach(([n, d], i) => d.filter(p => weak[p[0]]).forEach(p => s.append('circle').attr('class', 'weak')
-      .attr('cx', x(p[0])).attr('cy', y(p[1])).attr('r', 4).attr('fill', PAPER).attr('stroke', SHADES[i] || MID).attr('stroke-width', 1.8)
-      .append('title').text(`${p[0]}: ${names[i]} ${o.fmt(p[1])}. ${weak[p[0]]}`)));
     // end labels, pushed apart so none overlap
     const gap = m ? T() * 2 + 4 : T() + 5;
     const labs = ser.map(([n, d], i) => ({ n: names[i], d: d[d.length - 1], i, y: y(d[d.length - 1][1]) })).sort((a, b) => a.y - b.y);
@@ -383,7 +372,6 @@
     for (let k = labs.length - 2; k >= 0; k--) labs[k].y = Math.min(labs[k].y, labs[k + 1].y - gap);
     labs.forEach(l => {
       const c = l.i === 0 ? INK : MUTED, lx = x(l.d[0]) + 10;
-      if (!weak[l.d[0]]) s.append('circle').attr('cx', x(l.d[0])).attr('cy', y(l.d[1])).attr('r', 3.5).attr('fill', SHADES[l.i] || MID);
       const t = s.append('text').attr('y', l.y).attr('font-size', T()).attr('fill', c);
       if (m) {
         t.append('tspan').attr('x', lx).attr('dy', '-0.15em').attr('font-weight', 700).text(o.fmt(l.d[1]));
