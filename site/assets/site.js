@@ -526,7 +526,7 @@
   const TOPICS = [['population.html', 'Inmate Population'], ['religion.html', 'Religion'], ['caste.html', 'Caste'], ['education.html', 'Education'],
     ['age.html', 'Age'], ['offences.html', 'IPC Offences'], ['time.html', 'Confinement Duration']];
   // pages still to be built stay out of the menu, so it has no dead links
-  const TOOLS = [['place.html', 'Places', true], ['compare.html', 'Compare', true], ['rankings.html', 'Rankings', true], ['methods.html', 'Methods', true]];
+  const TOOLS = [['place.html', 'Places', true], ['compare.html', 'Compare', true], ['rankings.html', 'Rankings', true], ['methods.html', 'Methods', false]];  // Methods is hidden for now: set true to show it in the menu and its links again
   const ready = f => !!(TOOLS.find(t => t[0] === f) || [])[2];
   function header() {
     const nav = document.querySelector('body > nav'), links = nav && nav.querySelector('.links');
